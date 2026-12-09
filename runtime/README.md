@@ -12,7 +12,7 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 | `include/vtts_port.h` | Port interface: int8 dot-product kernels and the parallel-for used to split work across cores |
 | `src/` | Model loader, synthesis graph, reference C kernels, text front-end and its generated tables |
 | `ports/esp32p4/`, `ports/esp32s3/` | SIMD int8 kernels (ESP32-P4 PIE, ESP32-S3 `ee.*` instructions) |
-| `ports/freertos/` | Two-core scheduler for `vtts_par_run` on FreeRTOS |
+| `ports/freertos/` | Two-core scheduler for `vtts_par_run` on FreeRTOS; `vtts_par_freertos.h` chooses one core (no worker task) or the worker's priority, core and stack placement |
 | `tools/` | `vtts_cli` (host synthesizer) and `gen_text_tables.py` (generates `src/vtts_text_tables.h` from the Python front-end) |
 | `test/`, `bench/` | Golden, streaming and text parity tests; a host benchmark of the reference kernels (RTF, MMAC/s) |
 
@@ -134,4 +134,4 @@ if (vtts_text_lang_for(ts, "auto", &lang) < 0) { /* not a mode of this token set
 
 ## Porting
 
-A new chip needs an implementation of the kernels in `vtts_port.h` (the reference C versions in `src/vtts_kernels_ref.c` are the fallback) and, for multi-core speedups, a `vtts_par_run`. The ESP32-S31 has the ESP32-P4's PIE vector unit and builds `ports/esp32p4/vtts_port_p4.c`, but only its core 1 has the PIE: there the kernels use plain C on core 0, and `ports/freertos/` runs the caller on core 1 and shares each pass with core 0 from both ends (`vtts_par_run_simd` marks the int8 layers); a target without a port runs the reference kernels. The firmware `selftest` command compares SIMD kernels with the reference C results.
+A new chip needs an implementation of the kernels in `vtts_port.h` (the reference C versions in `src/vtts_kernels_ref.c` are the fallback) and, for multi-core speedups, a `vtts_par_run`. The ESP32-S31 has the ESP32-P4's PIE vector unit and builds `ports/esp32p4/vtts_port_p4.c`, but only its core 1 has the PIE: there the kernels use plain C on core 0, and `ports/freertos/` runs the caller on core 1 and shares each pass with core 0 from both ends (`vtts_par_run_simd` marks the int8 layers); a target without a port runs the reference kernels. By default the FreeRTOS scheduler creates its worker on the first `vtts_par_run` (priority `configMAX_PRIORITIES - 2`, or 9 on the ESP32-S31; 4 KB internal stack); an application that wants one core with no worker task, or a worker at a lower priority or with its stack in PSRAM, calls `vtts_par_set_cores` (`ports/freertos/vtts_par_freertos.h`) before its first synthesis. The firmware `selftest` command compares SIMD kernels with the reference C results.

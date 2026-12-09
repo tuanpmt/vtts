@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Model files are attache
 
 ## Unreleased
 
+### Runtime
+- FreeRTOS scheduler: `vtts_par_set_cores` and `vtts_par_cfg` (`ports/freertos/vtts_par_freertos.h`) select one core with no worker task, or a worker with the application's priority, core and stack placement (PSRAM with ESP-IDF 5.1+). Without a call the behaviour is unchanged.
+
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.
 - User pronunciation dictionary.

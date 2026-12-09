@@ -9,21 +9,39 @@
  * The two cores differ in speed (about 8x on the int8 layers, equal on the float passes), so a fixed
  * split does not fit: the caller claims blocks from the front of [0, n) and the worker claims
  * single items from the back until they meet. Every item is computed by one core with the same
- * arithmetic, so results do not depend on the split. */
+ * arithmetic, so results do not depend on the split.
+ *
+ * The worker is created by the first vtts_par_run with the default configuration, unless the
+ * application chose otherwise with vtts_par_set_cores (vtts_par_freertos.h): one core and no worker
+ * task, or a worker with its own priority, core and stack placement. */
+#include "vtts_par_freertos.h"
 #include "vtts_port.h"
 
+#include "esp_idf_version.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 #include <stdio.h>
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 1, 0)
+#include "esp_heap_caps.h"
+#include "freertos/idf_additions.h"
+#define PAR_HAVE_CAPS 1 /* xTaskCreatePinnedToCoreWithCaps */
+#else
+#define PAR_HAVE_CAPS 0
+#endif
 
 static struct {
     SemaphoreHandle_t go, done;
+    TaskHandle_t worker;
+    int worker_caps; /* the worker was created with caps (PSRAM stack): delete it with caps */
     vtts_par_fn fn;
     void *ctx;
     int lo, hi;
-    int ready, enabled;
+    int configured; /* vtts_par_set_cores was called: no worker is created on first use */
+    int enabled;
 } s_par = {.enabled = 1};
 
 /* diagnostics (`parstat`): split calls, time on each core, worker items, cores seen */
@@ -118,6 +136,73 @@ static void par_split(vtts_par_fn fn, int n, void *ctx) {
 }
 #endif
 
+void vtts_par_default_cfg(vtts_par_cfg *cfg) {
+    cfg->priority = PAR_WORKER_PRIO;
+    cfg->core = PAR_WORKER_CORE;
+    cfg->stack = 4096;
+    cfg->stack_psram = 0;
+}
+
+static void worker_delete(void) {
+    if (!s_par.worker) return;
+#if PAR_HAVE_CAPS
+    if (s_par.worker_caps) vTaskDeleteWithCaps(s_par.worker);
+    else
+#endif
+        vTaskDelete(s_par.worker);
+    s_par.worker = NULL;
+    s_par.worker_caps = 0;
+}
+
+static int worker_create(const vtts_par_cfg *cfg) {
+    if (!s_par.go) s_par.go = xSemaphoreCreateBinary();
+    if (!s_par.done) s_par.done = xSemaphoreCreateBinary();
+    if (!s_par.go || !s_par.done) return -1;
+    BaseType_t ok;
+#if PAR_HAVE_CAPS
+    if (cfg->stack_psram) {
+        ok = xTaskCreatePinnedToCoreWithCaps(par_worker, "vtts_par", cfg->stack, NULL, cfg->priority, &s_par.worker,
+                                             cfg->core, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        s_par.worker_caps = ok == pdPASS;
+    } else
+#endif
+        ok = xTaskCreatePinnedToCore(par_worker, "vtts_par", cfg->stack, NULL, cfg->priority, &s_par.worker,
+                                     cfg->core);
+    if (ok != pdPASS) {
+        s_par.worker = NULL;
+        return -1;
+    }
+    return 0;
+}
+
+int vtts_par_set_cores(int cores, const vtts_par_cfg *cfg) {
+    vtts_par_cfg d;
+    if (!cfg) {
+        vtts_par_default_cfg(&d);
+        cfg = &d;
+    }
+    if (cores == 2) {
+        if (cfg->core < 0 || cfg->core >= portNUM_PROCESSORS || cfg->stack < 1024) return -2;
+#if CONFIG_IDF_TARGET_ESP32S31
+        if (cfg->core != 0) return -2; /* the caller has to run on core 1, the only core with the PIE */
+#endif
+#if !PAR_HAVE_CAPS || !CONFIG_SPIRAM
+        if (cfg->stack_psram) return -2;
+#endif
+    }
+    s_par.configured = 1;
+    worker_delete();
+    if (cores != 2) return 0;
+    if (worker_create(cfg)) return -1;
+    s_par.enabled = 1;
+    return 0;
+}
+
+int vtts_par_cores(void) {
+    if (!s_par.enabled) return 1;
+    return s_par.worker || !s_par.configured ? 2 : 1;
+}
+
 void vtts_par_enable(int on) { s_par.enabled = on; }
 
 /* ESP32-S31: whether the int8 layers also use core 0 (plain C kernels there) */
@@ -132,13 +217,13 @@ void vtts_par_run_simd(vtts_par_fn fn, int n, void *ctx) {
 #endif
 
 void vtts_par_run(vtts_par_fn fn, int n, void *ctx) {
-    if (!s_par.ready) {
-        s_par.go = xSemaphoreCreateBinary();
-        s_par.done = xSemaphoreCreateBinary();
-        xTaskCreatePinnedToCore(par_worker, "vtts_par", 4096, NULL, PAR_WORKER_PRIO, NULL, PAR_WORKER_CORE);
-        s_par.ready = 1;
+    if (!s_par.configured) { /* first use without vtts_par_set_cores: the default worker */
+        vtts_par_cfg cfg;
+        vtts_par_default_cfg(&cfg);
+        s_par.configured = 1;
+        worker_create(&cfg);
     }
-    if (!s_par.enabled || n < 16) {
+    if (!s_par.worker || !s_par.enabled || n < 16) {
         s_st.single++;
         fn(0, n, ctx);
         return;
