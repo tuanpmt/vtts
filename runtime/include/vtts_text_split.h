@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_split.h -- sentence splitter for long text.
  *
  * vtts_text_to_ids_ex takes at most VTTS_TEXT_MAX_CP code points per call. A reader of a page or a

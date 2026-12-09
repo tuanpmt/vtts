@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* split_test.c -- vtts_text_split_next: sentences, limits, UTF-8 and CJK cuts.
  * usage: split_test */
 #include <stdio.h>

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_split.c -- sentence splitter for long text; see vtts_text_split.h. */
 #include "vtts_text_split.h"
 
