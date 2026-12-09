@@ -181,8 +181,10 @@ int vtts_par_set_cores(int cores, const vtts_par_cfg *cfg) {
         vtts_par_default_cfg(&d);
         cfg = &d;
     }
+    if (cores != 1 && cores != 2) return -2;
     if (cores == 2) {
         if (cfg->core < 0 || cfg->core >= portNUM_PROCESSORS || cfg->stack < 1024) return -2;
+        if (cfg->priority < 0 || cfg->priority >= configMAX_PRIORITIES) return -2;
 #if CONFIG_IDF_TARGET_ESP32S31
         if (cfg->core != 0) return -2; /* the caller has to run on core 1, the only core with the PIE */
 #endif
@@ -192,7 +194,7 @@ int vtts_par_set_cores(int cores, const vtts_par_cfg *cfg) {
     }
     s_par.configured = 1;
     worker_delete();
-    if (cores != 2) return 0;
+    if (cores == 1) return 0;
     if (worker_create(cfg)) return -1;
     s_par.enabled = 1;
     return 0;
