@@ -32,6 +32,11 @@ resample_test: build/resample_test
 	./build/resample_test
 .PHONY: resample_test
 
+# Sentence splitter for long text (vtts_text_split_next): no model, no lexicon
+build/split_test: src/vtts_text_split.c include/vtts_text_split.h test/split_test.c
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SAN) src/vtts_text_split.c test/split_test.c -o $@
+
 build/stream_test: $(SRC) test/stream_test.c include/vtts.h
 	mkdir -p build
 	$(CC) $(CFLAGS) $(SAN) $(SRC) test/stream_test.c -lm -o $@
@@ -147,8 +152,9 @@ it_tr_test: build/text_test build/lex_en.bin
 
 # All text front-end tests (no model needed); the model golden tests run from pytest.
 test: build/token_set_test build/text_test build/lex_test build/en_norm_test build/lex_en.bin build/zh_lex.bin build/ja_lex.bin \
-      build/ru_lex.bin
+      build/ru_lex.bin build/split_test
 	./build/token_set_test
+	./build/split_test
 	./build/text_test test/text_parity.tsv
 	./build/text_test --lex build/lex_en.bin test/text_parity_v2.tsv
 	./build/lex_test build/lex_en.bin test/lex_expect.tsv
