@@ -291,6 +291,39 @@ static void test_split_dot_rules(void)
     CHECK(n == 2 && strcmp(c[1], "Ende.") == 0);
 }
 
+/* the Devanagari, Khmer and Burmese terminators end a chunk with no space; the Arabic ones need one */
+static void test_split_other_scripts(void)
+{
+    EXPECT(VTTS_LANG_HI, "नमस्ते। आप कैसे हैं॥अच्छा", "नमस्ते।", "आप कैसे हैं॥", "अच्छा");
+    EXPECT(VTTS_LANG_KM, "សួស្តី។ខ្ញុំសុខសប្បាយ៕ចប់", "សួស្តី។", "ខ្ញុំសុខសប្បាយ៕", "ចប់");
+    EXPECT(VTTS_LANG_MY, "မင်္ဂလာပါ။နေကောင်းလား။", "မင်္ဂလာပါ။", "နေကောင်းလား။");
+    EXPECT(VTTS_LANG_AR, "مرحبا؟ كيف حالك؛ أنا بخير۔ نعم", "مرحبا؟", "كيف حالك؛", "أنا بخير۔", "نعم");
+    EXPECT(VTTS_LANG_AR, "مرحبا؟كيف حالك", "مرحبا؟كيف حالك");      /* no space after it: one sentence */
+    EXPECT(VTTS_LANG_HI, "उसने कहा \"ठीक है।\" फिर", "उसने कहा \"ठीक है।\"", "फिर");
+    /* over the limit with no other cut: right after the terminator, never inside it */
+    static const char *const marks[] = {"।", "॥", "។", "៕", "။"};
+    char out[MAXC][512];
+    for (size_t m = 0; m < sizeof marks / sizeof marks[0]; m++) {
+        for (size_t max = 4; max <= 24; max++) {
+            char text[128] = "abcdefg";
+            strcat(text, marks[m]);
+            strcat(text, "hijklmnopqrstu");
+            strcat(text, marks[m]);
+            const int n = split_all(text, max, out);
+            size_t total = 0;
+            for (int i = 0; i < n && i < MAXC; i++) {
+                CHECK(strlen(out[i]) <= max);
+                CHECK(((unsigned char)out[i][0] & 0xC0) != 0x80);
+                total += strlen(out[i]);
+            }
+            CHECK(n < MAXC && total == strlen(text));
+            if (max >= 10) {
+                CHECK(strcmp(out[0], "abcdefg") != 0 && strncmp(out[0], "abcdefg", 7) == 0 && strlen(out[0]) == 10);
+            }
+        }
+    }
+}
+
 int main(void)
 {
     test_split_cjk_limit();
@@ -299,6 +332,7 @@ int main(void)
     test_split_long_without_punctuation();
     test_split_ellipsis_at_limit();
     test_split_dot_rules();
+    test_split_other_scripts();
     printf("%s split_test (%d failures)\n", failures ? "FAILED" : "ALL PASS", failures);
     return failures ? 1 : 0;
 }

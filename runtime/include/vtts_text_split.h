@@ -21,10 +21,11 @@ extern "C" {
  * (VTTS_LANG_* of vtts_text.h, as in vtts_text_opts.lang).
  *
  * A chunk ends:
- * - after . ! ? or an ellipsis (U+2026), with any further terminators and closing quotes or
- *   brackets, followed by white space or the end of the text;
- * - right after a full-width terminator, no space needed: 。！？； (U+3002, U+FF01, U+FF1F, U+FF1B),
- *   with any closing quotes or brackets;
+ * - after . ! ? an ellipsis (U+2026) or the Arabic ؟ ؛ ۔ (U+061F, U+061B, U+06D4), with any further
+ *   terminators and closing quotes or brackets, followed by white space or the end of the text;
+ * - right after a full-width or Indic terminator, no space needed: 。！？； (U+3002, U+FF01, U+FF1F,
+ *   U+FF1B), the Devanagari । ॥ (U+0964, U+0965), the Khmer ។ ៕ (U+17D4, U+17D5) and the Burmese
+ *   ။ (U+104B), with any closing quotes or brackets;
  * - at a line break.
  * A dot followed by white space does not end a chunk where vtts_text_to_ids_ex keeps the sentence
  * whole in mode lang: after a Thai or Khmer letter (พ.ศ. 2567) and before a lower-case Cyrillic word

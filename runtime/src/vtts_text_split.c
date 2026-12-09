@@ -11,7 +11,8 @@ static int is_space(unsigned char c)
     return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v';
 }
 
-/* Bytes of a sentence terminator at s: . ! ? or U+2026 (ellipsis); 0 if none */
+/* Bytes of a sentence terminator that needs white space after it, at s: . ! ? U+2026 (ellipsis) and */
+/* the Arabic U+061F ؟ U+061B ؛ U+06D4 ۔; 0 if none */
 static size_t term_len(const unsigned char *s)
 {
     if (s[0] == '.' || s[0] == '!' || s[0] == '?') {
@@ -20,17 +21,27 @@ static size_t term_len(const unsigned char *s)
     if (s[0] == 0xE2 && s[1] == 0x80 && s[2] == 0xA6) {
         return 3;
     }
+    if ((s[0] == 0xD8 && (s[1] == 0x9F || s[1] == 0x9B)) || (s[0] == 0xDB && s[1] == 0x94)) {
+        return 2;
+    }
     return 0;
 }
 
-/* Bytes of a full-width (CJK) sentence terminator at s: U+3002 。 U+FF01 ！ U+FF1F ？ U+FF1B ；; */
-/* 0 if none. Chinese text has no space after it, so it ends the chunk by itself. */
+/* Bytes of a sentence terminator that ends the chunk by itself, at s (no space after it in Chinese, */
+/* Hindi, Khmer or Burmese text): U+3002 。 U+FF01 ！ U+FF1F ？ U+FF1B ；, the Devanagari U+0964 । */
+/* U+0965 ॥, the Khmer U+17D4 ។ U+17D5 ៕ and the Burmese U+104B ။; 0 if none */
 static size_t cjk_term_len(const unsigned char *s)
 {
     if (s[0] == 0xE3 && s[1] == 0x80 && s[2] == 0x82) {
         return 3;
     }
     if (s[0] == 0xEF && s[1] == 0xBC && (s[2] == 0x81 || s[2] == 0x9F || s[2] == 0x9B)) {
+        return 3;
+    }
+    if (s[0] == 0xE0 && s[1] == 0xA5 && (s[2] == 0xA4 || s[2] == 0xA5)) {
+        return 3;
+    }
+    if (s[0] == 0xE1 && ((s[1] == 0x9F && (s[2] == 0x94 || s[2] == 0x95)) || (s[1] == 0x81 && s[2] == 0x8B))) {
         return 3;
     }
     return 0;

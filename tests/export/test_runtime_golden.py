@@ -101,8 +101,8 @@ def test_c_english_normalizer_parity():
 
 
 def test_c_sentence_splitter():
-    """vtts_text_split_next: sentence ends, per-mode dot rules, closing quotes, CJK terminators, limits
-    and UTF-8 cuts."""
+    """vtts_text_split_next: sentence ends, per-mode dot rules, closing quotes, CJK and Indic terminators,
+    limits and UTF-8 cuts."""
     subprocess.run(["make", "-s", "build/split_test"], cwd=RUNTIME, check=True)
     r = subprocess.run([str(RUNTIME / "build" / "split_test")], check=False, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
