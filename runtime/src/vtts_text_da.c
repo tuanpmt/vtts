@@ -1557,7 +1557,7 @@ int vtts_da_word_lang(const uint32_t *w, int n) {
             all_caps &= caps;
             if (all_valid) {
                 char part[VTTS_DA_MAXW + 1];
-                if (len > VTTS_DA_MAXW) all_valid = 0;
+                if (len <= 0 || len > VTTS_DA_MAXW) all_valid = 0;
                 else {
                     for (int k = 0; k < len; k++) part[k] = (char)(w[a + k] | 32);
                     part[len] = 0;

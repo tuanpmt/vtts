@@ -9,6 +9,10 @@
 
 #include "vtts_resample.h"
 
+#ifndef M_PI /* not declared by <math.h> under -std=c99 */
+#define M_PI 3.14159265358979323846
+#endif
+
 static int fails, verbose;
 
 static void check(int ok, const char *what, double v) {
