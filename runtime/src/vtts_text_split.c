@@ -178,6 +178,9 @@ size_t vtts_text_split_next(const char *text, size_t max_bytes, int lang, size_t
                     end = q;
                     break;
                 }
+                if (p + t - start <= max_bytes) {
+                    cut = p + t;            /* the closers would overrun the limit: cut right after the terminator */
+                }
             }
             p += t;
             continue;

@@ -324,6 +324,21 @@ static void test_split_other_scripts(void)
     }
 }
 
+/* the closing quotes after . ! ? would pass the limit: cut right after the terminator, as after 。 */
+static void test_split_latin_closer_at_limit(void)
+{
+    char out[MAXC][512];
+    int n = split_all("Hi there.\"\"\" More.", 10, out);
+    CHECK(n >= 2 && strcmp(out[0], "Hi there.") == 0 && out[1][0] == '"');
+    n = split_all("Is it?!)) Yes.", 7, out);
+    CHECK(n >= 2 && strcmp(out[0], "Is it?!") == 0);
+    n = split_all("Is it?!)) Yes.", 6, out);
+    CHECK(n >= 2 && strcmp(out[0], "Is it?") == 0);
+    /* no white space after the closers: not an end, so the cut stays at the last space */
+    n = split_all("Hi there.\"x more", 10, out);
+    CHECK(n >= 2 && strcmp(out[0], "Hi") == 0);
+}
+
 int main(void)
 {
     test_split_cjk_limit();
@@ -333,6 +348,7 @@ int main(void)
     test_split_ellipsis_at_limit();
     test_split_dot_rules();
     test_split_other_scripts();
+    test_split_latin_closer_at_limit();
     printf("%s split_test (%d failures)\n", failures ? "FAILED" : "ALL PASS", failures);
     return failures ? 1 : 0;
 }

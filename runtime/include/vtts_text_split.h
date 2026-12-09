@@ -39,8 +39,9 @@ extern "C" {
  * a sentence break. Where it does not end a chunk (after ; for example), the front-end still splits
  * the chunk into its own sentences.
  *
- * A chunk is never longer than max_bytes (at least 4): it is cut after the last comma, semicolon,
- * colon, full-width comma or space within the limit, else at the limit on a UTF-8 boundary. */
+ * A chunk is never longer than max_bytes (at least 4): it is cut right after a terminator whose
+ * closing quotes would pass the limit, else after the last comma, semicolon, colon, full-width comma
+ * or space within the limit, else at the limit on a UTF-8 boundary. */
 size_t vtts_text_split_next(const char *text, size_t max_bytes, int lang, size_t *len);
 
 #ifdef __cplusplus
