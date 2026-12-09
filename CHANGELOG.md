@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Model files are attache
 
 ## Unreleased
 
+### Runtime
+- `vtts_text_split_next` (`include/vtts_text_split.h`): sentence splitter for long text, so a page or a book is read one bounded chunk at a time; tested by `split_test` (`make test`).
+
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.
 - User pronunciation dictionary.

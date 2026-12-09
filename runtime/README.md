@@ -8,6 +8,7 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 |---|---|
 | `include/vtts.h` | Synthesis API: load a model, size the arena, durations, latent, decode, whole-utterance and streaming synthesis |
 | `include/vtts_text.h` | Device text front-end: UTF-8 text → token ids, one callback per sentence chunk |
+| `include/vtts_text_split.h` | Sentence splitter for long text: one bounded chunk at a time for `vtts_text_to_ids_ex` |
 | `include/vtts_lex.h`, `include/vtts_zlex.h` | Readers of the English (VLEX) and Mandarin (ZLEX) blobs, read in place |
 | `include/vtts_port.h` | Port interface: int8 dot-product kernels and the parallel-for used to split work across cores |
 | `src/` | Model loader, synthesis graph, reference C kernels, text front-end and its generated tables |
@@ -15,6 +16,19 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 | `ports/freertos/` | Two-core scheduler for `vtts_par_run` on FreeRTOS |
 | `tools/` | `vtts_cli` (host synthesizer) and `gen_text_tables.py` (generates `src/vtts_text_tables.h` from the Python front-end) |
 | `test/`, `bench/` | Golden, streaming and text parity tests; a host benchmark of the reference kernels (RTF, MMAC/s) |
+
+Long text (a page, a chapter) goes through `vtts_text_split_next` first: it returns one sentence at a time (Latin and full-width CJK terminators, closing quotes and brackets kept, line breaks end a chunk), never longer than the limit the caller gives (cut after a comma or space, else on a UTF-8 boundary), so the front-end workspace stays bounded, the first sentence can play while the next is synthesized and a stop request is seen between chunks:
+
+```c
+const char *p = text;
+size_t len, off;
+while (!stop && (off = vtts_text_split_next(p, sizeof piece - 1, &len), len)) {
+    memcpy(piece, p + off, len);
+    piece[len] = 0;
+    p += off + len;
+    vtts_text_to_ids_ex(piece, ws, &opts, on_ids, user);
+}
+```
 
 The model file format is described in [docs/model-format.md](../docs/model-format.md).
 
