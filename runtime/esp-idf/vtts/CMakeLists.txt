@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # vtts runtime as an ESP-IDF component. Add the parent folder to the project's component search path:
 #   set(EXTRA_COMPONENT_DIRS "<vtts>/runtime/esp-idf")
 # and REQUIRE or PRIV_REQUIRE "vtts". Options in Kconfig (menu "vtts"). What is compiled:
@@ -8,6 +9,8 @@
 # - ports/freertos (two-core vtts_par_run) with CONFIG_VTTS_TWO_CORE, vtts_resample.c with CONFIG_VTTS_RESAMPLER
 set(RT "${CMAKE_CURRENT_LIST_DIR}/../..")
 
+# The optional languages and their VTTS_ENABLE_<L> switches. Source of truth: runtime/include/vtts_langs.h;
+# keep this list (and the codes in Kconfig's VTTS_LANGS help) in sync with it when a language is added.
 set(VTTS_ALL_LANGS ZH KO JA HI TH ES ID PT FR DE IT TR RU PL AR FI EL MS TL SW NL SV NO DA LO KM MY)
 
 set(srcs
@@ -20,6 +23,10 @@ set(srcs
     "${RT}/src/vtts_text_nx.c" "${RT}/src/vtts_text_nx_nl.c" "${RT}/src/vtts_text_nx_sc.c"
     "${RT}/src/vtts_text_da.c" "${RT}/src/vtts_text_lo.c" "${RT}/src/vtts_text_nsp.c" "${RT}/src/vtts_text_km.c"
     "${RT}/src/vtts_text_my.c")
+# Sentence splitter: compiled when the runtime has it, so this component builds before and after it is added
+if(EXISTS "${RT}/src/vtts_text_split.c")
+    list(APPEND srcs "${RT}/src/vtts_text_split.c")
+endif()
 set(incs "${RT}/include")
 if(IDF_TARGET STREQUAL "esp32s3")
     list(APPEND srcs "${RT}/ports/esp32s3/vtts_port_s3.c")

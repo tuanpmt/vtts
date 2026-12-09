@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 menu "vtts"
 
     config VTTS_LANGS
@@ -24,12 +25,14 @@ menu "vtts"
             Compile the streaming sample-rate converter for outputs whose rate is not the model's.
 
     config VTTS_BSS_IN_PSRAM
-        bool "Static tables in PSRAM"
-        default y
+        bool "Text front-end statics in PSRAM"
+        default n
         depends on SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY
         help
-            Place the runtime's zero-initialized statics (GELU and Hann lookup tables, front-end
-            scratch: about 40 KB) in PSRAM instead of internal RAM.
+            Place the zero-initialized statics of the text front-end (vtts_text*.c, vtts_lex.c,
+            vtts_re.c: normalizer and G2P scratch) in PSRAM instead of internal RAM. The synthesis
+            lookup tables (GELU, Hann) and the state of the two-core scheduler stay in internal
+            RAM, as in the demo firmware where the real-time factors are measured.
 
     config VTTS_FRONTEND_OS
         bool "Optimize the text front-end for size (-Os)"

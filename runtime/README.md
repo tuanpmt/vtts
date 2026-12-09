@@ -26,7 +26,7 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 | `CONFIG_VTTS_LANGS` | empty | optional front-end languages besides vi and en: empty, `all`, or codes such as `zh ja` (sets `VTTS_ENABLE_<L>` for the component and its users) |
 | `CONFIG_VTTS_TWO_CORE` | y | compile `ports/freertos` (two-core `vtts_par_run`) |
 | `CONFIG_VTTS_RESAMPLER` | n | compile `vtts_resample.c` |
-| `CONFIG_VTTS_BSS_IN_PSRAM` | y (when `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`) | the runtime's `.bss` (GELU and Hann tables, front-end scratch, about 40 KB) in PSRAM through a linker fragment |
+| `CONFIG_VTTS_BSS_IN_PSRAM` | n (needs `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`) | the text front-end's `.bss` (`vtts_text*`, `vtts_lex`, `vtts_re`: about 17 KB with vi and en) in PSRAM through a linker fragment; the synthesis tables and the two-core scheduler stay in internal RAM, as in the demo firmware where the RTF figures are measured |
 | `CONFIG_VTTS_FRONTEND_OS` | n | `-Os` for the text front-end only (once per sentence): less flash, same real-time factor |
 
 The component uses the firmware's tuning (`-O2 -fno-math-errno`, `VTTS_BLOCK=64`, `VTTS_HEAD_BLOCK=16`, `VTTS_STREAM_STEP=64`) whatever the project's optimization level. Models and lexicon blobs are not part of it: embed them or read them from flash as the firmware does.

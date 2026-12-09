@@ -1,6 +1,40 @@
-# CONFIG_VTTS_BSS_IN_PSRAM: the runtime's .bss (lookup tables and front-end scratch, about 40 KB) in PSRAM
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# CONFIG_VTTS_BSS_IN_PSRAM: the .bss of the text front-end (scratch of the normalizers and G2P, run once
+# per sentence) in PSRAM. Everything else stays in internal RAM as in the demo firmware, where the RTF
+# figures are measured: the synthesis lookup tables (GELU, Hann, twiddles) used in the hot loop, and the
+# state and spinlock of the FreeRTOS scheduler (vtts_par_freertos). vtts_text_split matches nothing until
+# the runtime has the sentence splitter.
 [mapping:vtts]
 archive: libvtts.a
 entries:
     if VTTS_BSS_IN_PSRAM = y:
-        * (extram_bss)
+        vtts_text (extram_bss)
+        vtts_text_ar (extram_bss)
+        vtts_text_da (extram_bss)
+        vtts_text_de (extram_bss)
+        vtts_text_el (extram_bss)
+        vtts_text_en (extram_bss)
+        vtts_text_fi (extram_bss)
+        vtts_text_fr (extram_bss)
+        vtts_text_hi (extram_bss)
+        vtts_text_it (extram_bss)
+        vtts_text_ja (extram_bss)
+        vtts_text_km (extram_bss)
+        vtts_text_ko (extram_bss)
+        vtts_text_lo (extram_bss)
+        vtts_text_lt (extram_bss)
+        vtts_text_my (extram_bss)
+        vtts_text_nsp (extram_bss)
+        vtts_text_nx (extram_bss)
+        vtts_text_nx_nl (extram_bss)
+        vtts_text_nx_sc (extram_bss)
+        vtts_text_pl (extram_bss)
+        vtts_text_ru (extram_bss)
+        vtts_text_split (extram_bss)
+        vtts_text_sw (extram_bss)
+        vtts_text_th (extram_bss)
+        vtts_text_tl (extram_bss)
+        vtts_text_tr (extram_bss)
+        vtts_text_zh (extram_bss)
+        vtts_lex (extram_bss)
+        vtts_re (extram_bss)

@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Model files are attache
 ## Unreleased
 
 ### Runtime
-- ESP-IDF component `runtime/esp-idf/vtts` for other projects: target ports, `WHOLE_ARCHIVE`, Kconfig for the optional languages, the two-core scheduler, the resampler, `.bss` in PSRAM and `-Os` for the text front-end.
+- ESP-IDF component `runtime/esp-idf/vtts` for other projects: target ports, `WHOLE_ARCHIVE`, Kconfig for the optional languages, the two-core scheduler, the resampler, the text front-end's `.bss` in PSRAM (off by default) and `-Os` for the text front-end. It compiles the sentence splitter `vtts_text_split.c` when the runtime has it.
 
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.
