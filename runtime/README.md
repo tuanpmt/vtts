@@ -16,6 +16,8 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 | `tools/` | `vtts_cli` (host synthesizer) and `gen_text_tables.py` (generates `src/vtts_text_tables.h` from the Python front-end) |
 | `test/`, `bench/` | Golden, streaming and text parity tests; a host benchmark of the reference kernels (RTF, MMAC/s) |
 
+`vtts_set_pass_hook(fn, ctx)` runs `fn(ctx)` on the synthesizing task before every parallel pass (convolution, int8 layer, layer norm, GELU, iSTFT, overlap-add). The PCM callback comes only once per chunk, and not before the first one; the hook lets an application pause synthesis within one pass (for example while a display refresh needs the memory bus), yield to other tasks, or watch a stop flag. It may block, must not call into vtts, and does not change the output.
+
 The model file format is described in [docs/model-format.md](../docs/model-format.md).
 
 ## Usage

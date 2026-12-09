@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Model files are attache
 
 ## Unreleased
 
+### Runtime
+- `vtts_set_pass_hook`: an optional hook run before every parallel pass of the synthesizer, to pause or yield within a chunk; output unchanged (`stream_test` checks it).
+
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.
 - User pronunciation dictionary.
