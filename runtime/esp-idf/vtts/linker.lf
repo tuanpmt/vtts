@@ -1,0 +1,6 @@
+# CONFIG_VTTS_BSS_IN_PSRAM: the runtime's .bss (lookup tables and front-end scratch, about 40 KB) in PSRAM
+[mapping:vtts]
+archive: libvtts.a
+entries:
+    if VTTS_BSS_IN_PSRAM = y:
+        * (extram_bss)

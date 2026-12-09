@@ -12,9 +12,24 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 | `include/vtts_port.h` | Port interface: int8 dot-product kernels and the parallel-for used to split work across cores |
 | `src/` | Model loader, synthesis graph, reference C kernels, text front-end and its generated tables |
 | `ports/esp32p4/`, `ports/esp32s3/` | SIMD int8 kernels (ESP32-P4 PIE, ESP32-S3 `ee.*` instructions) |
+| `esp-idf/vtts/` | ESP-IDF component of the runtime (sources per target, Kconfig, linker fragment) for use in other projects |
 | `ports/freertos/` | Two-core scheduler for `vtts_par_run` on FreeRTOS |
 | `tools/` | `vtts_cli` (host synthesizer) and `gen_text_tables.py` (generates `src/vtts_text_tables.h` from the Python front-end) |
 | `test/`, `bench/` | Golden, streaming and text parity tests; a host benchmark of the reference kernels (RTF, MMAC/s) |
+
+### In an ESP-IDF project
+
+`esp-idf/vtts/` is a ready-made component. Add `set(EXTRA_COMPONENT_DIRS "<vtts>/runtime/esp-idf")` before `project()` (with vtts as a git submodule, for example) and `REQUIRES vtts`. It compiles the SIMD kernels of the target (ESP32-S3; ESP32-P4 and ESP32-S31), links with `WHOLE_ARCHIVE` so the strong port symbols always win over the weak reference kernels, and has these options under `menuconfig` › vtts:
+
+| Option | Default | Effect |
+|---|---|---|
+| `CONFIG_VTTS_LANGS` | empty | optional front-end languages besides vi and en: empty, `all`, or codes such as `zh ja` (sets `VTTS_ENABLE_<L>` for the component and its users) |
+| `CONFIG_VTTS_TWO_CORE` | y | compile `ports/freertos` (two-core `vtts_par_run`) |
+| `CONFIG_VTTS_RESAMPLER` | n | compile `vtts_resample.c` |
+| `CONFIG_VTTS_BSS_IN_PSRAM` | y (when `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`) | the runtime's `.bss` (GELU and Hann tables, front-end scratch, about 40 KB) in PSRAM through a linker fragment |
+| `CONFIG_VTTS_FRONTEND_OS` | n | `-Os` for the text front-end only (once per sentence): less flash, same real-time factor |
+
+The component uses the firmware's tuning (`-O2 -fno-math-errno`, `VTTS_BLOCK=64`, `VTTS_HEAD_BLOCK=16`, `VTTS_STREAM_STEP=64`) whatever the project's optimization level. Models and lexicon blobs are not part of it: embed them or read them from flash as the firmware does.
 
 The model file format is described in [docs/model-format.md](../docs/model-format.md).
 

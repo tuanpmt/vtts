@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Model files are attache
 
 ## Unreleased
 
+### Runtime
+- ESP-IDF component `runtime/esp-idf/vtts` for other projects: target ports, `WHOLE_ARCHIVE`, Kconfig for the optional languages, the two-core scheduler, the resampler, `.bss` in PSRAM and `-Os` for the text front-end.
+
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.
 - User pronunciation dictionary.
