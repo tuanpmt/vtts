@@ -2,6 +2,10 @@
 /* vtts_text_split.c -- sentence splitter for long text; see vtts_text_split.h. */
 #include "vtts_text_split.h"
 
+#include <stdint.h>
+
+#include "vtts_text_dot.h"
+
 static int is_space(unsigned char c)
 {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v';
@@ -30,6 +34,51 @@ static size_t cjk_term_len(const unsigned char *s)
         return 3;
     }
     return 0;
+}
+
+/* One code point of UTF-8 at s into *c; returns its bytes (an invalid byte is one U+FFFD). Never */
+/* reads past a NUL: a NUL is not a continuation byte. */
+static size_t dec1(const unsigned char *s, uint32_t *c)
+{
+    const unsigned char b = s[0];
+    size_t n = b < 0x80 ? 1 : b >= 0xC2 && b < 0xE0 ? 2 : b >= 0xE0 && b < 0xF0 ? 3 : b >= 0xF0 && b < 0xF5 ? 4 : 0;
+    if (n == 1) {
+        *c = b;
+        return 1;
+    }
+    uint32_t v = n ? (uint32_t)(b & (0x7F >> n)) : 0;
+    for (size_t k = 1; k < n; k++) {
+        if ((s[k] & 0xC0) != 0x80) {
+            n = 0;
+            break;
+        }
+        v = v << 6 | (uint32_t)(s[k] & 0x3F);
+    }
+    *c = n ? v : 0xFFFD;
+    return n ? n : 1;
+}
+
+#define DOT_BACK 96     /* bytes before the dot the front-end's rule sees */
+#define DOT_AHEAD 48    /* code points after the dot it sees */
+
+/* The dot at s[dot] (start <= dot, the chunk starts at start) is followed by white space: 1 when */
+/* the front-end keeps it inside the sentence in mode lang (vtts_text_dot_continues) */
+static int dot_continues(const unsigned char *s, size_t start, size_t dot, int lang)
+{
+    uint32_t cp[DOT_BACK + 1 + DOT_AHEAD];
+    size_t p = dot - start > DOT_BACK ? dot - DOT_BACK : start;
+    while (p < dot && (s[p] & 0xC0) == 0x80) {
+        p++;                                /* start the window on a character */
+    }
+    int n = 0;
+    while (p <= dot) {                      /* at most DOT_BACK + 1 code points, the dot last */
+        p += dec1(s + p, &cp[n++]);
+    }
+    const int i = n;                        /* the white space after the dot */
+    while (s[p] && n < DOT_BACK + 1 + DOT_AHEAD) {
+        p += dec1(s + p, &cp[n++]);
+    }
+    return vtts_text_dot_continues(lang, cp, n, i);
 }
 
 /* Bytes of a full-width comma at s (U+FF0C ， U+3001 、): a preferred cut of a chunk over the limit; 0 if none */
@@ -63,7 +112,7 @@ static size_t close_len(const unsigned char *s)
     return 0;
 }
 
-size_t vtts_text_split_next(const char *text, size_t max_bytes, size_t *len)
+size_t vtts_text_split_next(const char *text, size_t max_bytes, int lang, size_t *len)
 {
     *len = 0;
     if (!text) {
@@ -112,9 +161,12 @@ size_t vtts_text_split_next(const char *text, size_t max_bytes, size_t *len)
             while ((k = term_len(s + q)) != 0 || (k = close_len(s + q)) != 0) {
                 q += k;
             }
-            if ((!s[q] || is_space(s[q])) && q - start <= max_bytes) {
-                end = q;
-                break;
+            /* an end before white space, unless the front-end keeps the dot inside the sentence */
+            if ((!s[q] || is_space(s[q])) && !(s[q] && s[q - 1] == '.' && dot_continues(s, start, q - 1, lang))) {
+                if (q - start <= max_bytes) {
+                    end = q;
+                    break;
+                }
             }
             p += t;
             continue;

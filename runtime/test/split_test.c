@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
-/* split_test.c -- vtts_text_split_next: sentences, limits, UTF-8 and CJK cuts.
+/* split_test.c -- vtts_text_split_next: sentences, per-mode dot rules, limits, UTF-8 and CJK cuts.
  * usage: split_test */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "vtts_text.h" /* VTTS_LANG_* */
 #include "vtts_text_split.h"
 
 static int failures;
@@ -14,14 +15,15 @@ static int failures;
 
 #define MAXC 32
 
-/* Splits text into at most MAXC chunks, copied NUL terminated into out[]; returns the count */
-static int split_all(const char *text, size_t max, char out[][512])
+/* Splits text read in mode lang into at most MAXC chunks, copied NUL terminated into out[]; returns */
+/* the count */
+static int split_lang(const char *text, size_t max, int lang, char out[][512])
 {
     int n = 0;
     const char *p = text;
     for (;;) {
         size_t len = 0;
-        const size_t off = vtts_text_split_next(p, max, &len);
+        const size_t off = vtts_text_split_next(p, max, lang, &len);
         if (len == 0) {
             break;
         }
@@ -33,6 +35,11 @@ static int split_all(const char *text, size_t max, char out[][512])
         p += off + len;
     }
     return n;
+}
+
+static int split_all(const char *text, size_t max, char out[][512])
+{
+    return split_lang(text, max, VTTS_LANG_VI, out);
 }
 
 static void test_split_sentences_vi_en(void)
@@ -69,7 +76,7 @@ static void test_split_sentences_vi_en(void)
     n = split_all("...", 300, c);
     CHECK(n == 1 && strcmp(c[0], "...") == 0);      // punctuation only: the front-end yields no ids
     size_t len = 7;
-    CHECK(vtts_text_split_next(NULL, 300, &len) == 0 && len == 0);
+    CHECK(vtts_text_split_next(NULL, 300, VTTS_LANG_VI, &len) == 0 && len == 0);
 }
 
 static void test_split_long_without_punctuation(void)
@@ -84,7 +91,7 @@ static void test_split_long_without_punctuation(void)
     size_t total = 0, chunks = 0, len = 0;
     const char *p = text;
     for (;;) {
-        const size_t off = vtts_text_split_next(p, 200, &len);
+        const size_t off = vtts_text_split_next(p, 200, VTTS_LANG_VI, &len);
         if (len == 0) {
             break;
         }
@@ -113,7 +120,7 @@ static void test_split_long_without_punctuation(void)
     p = word;
     total = 0;
     for (;;) {
-        const size_t off = vtts_text_split_next(p, 101, &len);
+        const size_t off = vtts_text_split_next(p, 101, VTTS_LANG_VI, &len);
         if (len == 0) {
             break;
         }
@@ -140,7 +147,7 @@ static void test_split_ellipsis_at_limit(void)
         const char *p = text;
         size_t total = 0, len = 0;
         for (int guard = 0; guard < 8; guard++) {
-            const size_t off = vtts_text_split_next(p, 399, &len);
+            const size_t off = vtts_text_split_next(p, 399, VTTS_LANG_VI, &len);
             if (len == 0) {
                 break;
             }
@@ -215,6 +222,75 @@ static void test_split_cjk_limit(void)
     }
 }
 
+/* text split in mode lang (limit 300) gives exactly the chunks of want (NULL terminated); prints the */
+/* chunks it got when not */
+#define EXPECT(lang, text, ...) expect_chunks(__LINE__, lang, text, (const char *const[]){__VA_ARGS__, NULL})
+static void expect_chunks(int line, int lang, const char *text, const char *const *want)
+{
+    static char c[MAXC][512];
+    const int n = split_lang(text, 300, lang, c);
+    int ok = 1, k = 0;
+    for (; want[k]; k++) {
+        ok &= k < n && strcmp(c[k], want[k]) == 0;
+    }
+    ok &= n == k;
+    if (!ok) {
+        printf("FAIL %s:%d: \"%s\" (mode %d) gave %d chunks:", __FILE__, line, text, lang, n);
+        for (int i = 0; i < n && i < MAXC; i++) {
+            printf(" [%s]", c[i]);
+        }
+        printf("\n");
+        failures++;
+    }
+}
+
+/* a dot before white space ends a chunk only where vtts_text_to_ids_ex ends the sentence in the mode */
+static void test_split_dot_rules(void)
+{
+    /* every mode: a dot after a Thai or Khmer letter is an abbreviation */
+    EXPECT(VTTS_LANG_TH, "ปี พ.ศ. 2567 ok. Next one.", "ปี พ.ศ. 2567 ok.", "Next one.");
+    EXPECT(VTTS_LANG_VI, "ปี พ.ศ. 2567 ok. Next one.", "ปี พ.ศ. 2567 ok.", "Next one.");
+    EXPECT(VTTS_LANG_KM, "ឆ្នាំ ព.ស. 2567 ok. Next one.", "ឆ្នាំ ព.ស. 2567 ok.", "Next one.");
+    /* every mode: a dot before a lower-case Cyrillic word; an upper-case one still ends the sentence */
+    EXPECT(VTTS_LANG_RU, "Это, т. е. пример. Улица ул. Ленина.", "Это, т. е. пример.", "Улица ул.", "Ленина.");
+    EXPECT(VTTS_LANG_EN, "Это, т. е. пример. Next.", "Это, т. е. пример.", "Next.");
+    /* tr: a digit, a dot, one space and a lower-case word is an ordinal; two spaces or another mode split */
+    EXPECT(VTTS_LANG_TR, "Ali 5. sınıfta. Okul güzel.", "Ali 5. sınıfta.", "Okul güzel.");
+    EXPECT(VTTS_LANG_TR, "Ali 5.  sınıfta.", "Ali 5.", "sınıfta.");
+    EXPECT(VTTS_LANG_VI, "Ali 5. sınıfta.", "Ali 5.", "sınıfta.");
+    /* fi, el, da: a dot before a lower-case letter of the language or a digit */
+    EXPECT(VTTS_LANG_FI, "Katso n. 50 sivua. Se on 3. toukokuuta. Hyvä.", "Katso n. 50 sivua.",
+           "Se on 3. toukokuuta.", "Hyvä.");
+    EXPECT(VTTS_LANG_VI, "Katso n. 50 sivua.", "Katso n.", "50 sivua.");
+    EXPECT(VTTS_LANG_EL, "Περίπου 5 χλμ. σε απόσταση. Ναι.", "Περίπου 5 χλμ. σε απόσταση.", "Ναι.");
+    EXPECT(VTTS_LANG_DA, "Det sker den 5. marts. Godt.", "Det sker den 5. marts.", "Godt.");
+    /* de: ordinals and abbreviations keep their dot (split_sentences_de) */
+    EXPECT(VTTS_LANG_DE, "Wir treffen uns am 3. Mai. Das ist z. B. gut. Ende.", "Wir treffen uns am 3. Mai.",
+           "Das ist z. B. gut.", "Ende.");
+    EXPECT(VTTS_LANG_VI, "Wir treffen uns am 3. Mai.", "Wir treffen uns am 3.", "Mai.");
+    /* nl, sv, no: abbreviations, initials and the Norwegian ordinal (scan_norm.split_sentences) */
+    EXPECT(VTTS_LANG_NL, "Dat is bijv. een test. J. Smit kwam. Ja.", "Dat is bijv. een test.", "J. Smit kwam.", "Ja.");
+    EXPECT(VTTS_LANG_SV, "A. Svensson kom hem. Ja.", "A. Svensson kom hem.", "Ja.");
+    EXPECT(VTTS_LANG_NO, "Den 17. mai er fin. Ja.", "Den 17. mai er fin.", "Ja.");
+    EXPECT(VTTS_LANG_VI, "Den 17. mai er fin.", "Den 17.", "mai er fin.");
+    /* lo: a dot after a Lao letter */
+    EXPECT(VTTS_LANG_LO, "ປີ ຄ.ສ. 2024 ok. Next.", "ປີ ຄ.ສ. 2024 ok.", "Next.");
+    EXPECT(VTTS_LANG_VI, "ປີ ຄ.ສ. 2024 ok.", "ປີ ຄ.ສ.", "2024 ok.");
+    /* a dot that continues is not a cut of a chunk over the limit either: the cut goes to a space */
+    static char c[MAXC][512];
+    int n = split_lang("Am 3. Mai war es kalt", 12, VTTS_LANG_DE, c);
+    CHECK(n == 2 && strcmp(c[0], "Am 3. Mai") == 0 && strcmp(c[1], "war es kalt") == 0);
+    /* a long sentence before the dot: the rule still sees the word in front of it */
+    static char text[1200];
+    text[0] = 0;
+    while (strlen(text) < 1000) {
+        strcat(text, "lang ");
+    }
+    strcat(text, "am 3. Mai. Ende.");
+    n = split_lang(text, 2000, VTTS_LANG_DE, c);
+    CHECK(n == 2 && strcmp(c[1], "Ende.") == 0);
+}
+
 int main(void)
 {
     test_split_cjk_limit();
@@ -222,6 +298,7 @@ int main(void)
     test_split_sentences_vi_en();
     test_split_long_without_punctuation();
     test_split_ellipsis_at_limit();
+    test_split_dot_rules();
     printf("%s split_test (%d failures)\n", failures ? "FAILED" : "ALL PASS", failures);
     return failures ? 1 : 0;
 }

@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Model files are attache
 ## Unreleased
 
 ### Runtime
-- `vtts_text_split_next` (`include/vtts_text_split.h`): sentence splitter for long text, so a page or a book is read one bounded chunk at a time; tested by `split_test` (`make test`).
+- `vtts_text_split_next` (`include/vtts_text_split.h`): sentence splitter for long text, so a page or a book is read one bounded chunk at a time. It takes the text mode (`VTTS_LANG_*`) and applies the front-end's rule for a dot before white space in that mode (Thai, Khmer and Lao abbreviations, lower-case Cyrillic after a dot, Turkish ordinals, fi/el/da, the de and nl/sv/no ordinals and abbreviations). Tested by `split_test` (`make test`).
 
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.

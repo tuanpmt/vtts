@@ -17,12 +17,12 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 | `tools/` | `vtts_cli` (host synthesizer) and `gen_text_tables.py` (generates `src/vtts_text_tables.h` from the Python front-end) |
 | `test/`, `bench/` | Golden, streaming and text parity tests; a host benchmark of the reference kernels (RTF, MMAC/s) |
 
-Long text (a page, a chapter) goes through `vtts_text_split_next` first: it returns one sentence at a time (Latin and full-width CJK terminators, closing quotes and brackets kept, line breaks end a chunk), never longer than the limit the caller gives (cut after a comma or space, else on a UTF-8 boundary), so the front-end workspace stays bounded, the first sentence can play while the next is synthesized and a stop request is seen between chunks:
+Long text (a page, a chapter) goes through `vtts_text_split_next` first: it returns one sentence at a time (Latin and full-width CJK terminators, closing quotes and brackets kept, line breaks end a chunk), never longer than the limit the caller gives (cut after a comma or space, else on a UTF-8 boundary). It takes the text mode and keeps a dot inside the sentence wherever `vtts_text_to_ids_ex` does in that mode (ordinals and abbreviations such as `am 3. Mai`, `5. sınıf`, `พ.ศ. 2567`, `т. е.`). Reading chunk by chunk keeps the front-end workspace bounded, lets the first sentence play while the next is synthesized and lets a stop request be seen between chunks:
 
 ```c
 const char *p = text;
 size_t len, off;
-while (!stop && (off = vtts_text_split_next(p, sizeof piece - 1, &len), len)) {
+while (!stop && (off = vtts_text_split_next(p, sizeof piece - 1, opts.lang, &len), len)) {
     memcpy(piece, p + off, len);
     piece[len] = 0;
     p += off + len;

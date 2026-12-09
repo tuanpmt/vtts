@@ -798,6 +798,11 @@ static int keeps_dot(const vtts_nx_spec *sp, const uint32_t *s, int z, int i) {
     return 0;
 }
 
+int vtts_nx_keeps_dot(int lang, const uint32_t *t, int z, int i) {
+    const nx_lang_t *L = lang_of(lang);
+    return L && i >= 0 && i < z && t[i] == '.' && keeps_dot((const vtts_nx_spec *)L->spec, t, z, i);
+}
+
 static int all_space(const uint32_t *t, int a, int b) {
     for (int k = a; k < b; k++) if (!IS_SP(t[k])) return 0;
     return 1;

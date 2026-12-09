@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "vtts_text_tables.h"
+#include "vtts_text_dot.h"
 
 #define MAX_SYL 40
 #define WORD_CAP 64 /* letters per word */
@@ -2547,6 +2548,19 @@ static int dot_continues(int lang, const uint32_t *cp, int a, int z, int i) {
         if (q < z && dot_continues_cp(lang, cp[q])) return 1;
     }
     return 0;
+}
+
+int vtts_text_dot_continues(int lang, const uint32_t *cp, int n, int i) {
+    if (i < 1 || i >= n || cp[i - 1] != '.' || !is_space_cp(cp[i])) return 0;
+    if (!lang_enabled((vtts_lang)lang)) lang = VTTS_LANG_VI; /* the mode is not compiled in */
+#if VTTS_ENABLE_NX
+    if (nx_of(lang) >= 0) /* vtts_nx_next_sentence: no split after a Thai letter, keeps_dot */
+        return (i >= 2 && is_thai_cp(cp[i - 2])) || vtts_nx_keeps_dot(nx_of(lang), cp, n, i - 1);
+#endif
+#if VTTS_ENABLE_DE
+    if (lang == VTTS_LANG_DE) return vtts_de_keeps_dot(cp, n, i);
+#endif
+    return dot_continues(lang, cp, 0, n, i);
 }
 
 static int cjk_end(uint32_t c) {

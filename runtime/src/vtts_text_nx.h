@@ -36,4 +36,8 @@ int vtts_nx_word_ids(int lang, const uint32_t *w, int n, void *scratch, uint8_t 
 typedef struct { int start, i, end, init; } vtts_nx_split;
 int vtts_nx_next_sentence(int lang, const uint32_t *t, int z, vtts_nx_split *st, int *s, int *e);
 
+/* 1 when scan_norm.split_sentences keeps the dot at t[i] inside the sentence (an abbreviation, an
+ * initial or a Norwegian ordinal); t[0..z) is the text around it. Used by vtts_text_split_next. */
+int vtts_nx_keeps_dot(int lang, const uint32_t *t, int z, int i);
+
 #endif

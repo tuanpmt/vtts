@@ -32,10 +32,6 @@ resample_test: build/resample_test
 	./build/resample_test
 .PHONY: resample_test
 
-# Sentence splitter for long text (vtts_text_split_next): no model, no lexicon
-build/split_test: src/vtts_text_split.c include/vtts_text_split.h test/split_test.c
-	mkdir -p build
-	$(CC) $(CFLAGS) $(SAN) src/vtts_text_split.c test/split_test.c -o $@
 
 build/stream_test: $(SRC) test/stream_test.c include/vtts.h
 	mkdir -p build
@@ -61,8 +57,14 @@ TEXT_HDR += src/vtts_text_lo.h src/vtts_text_lo_tables.h
 TEXT_SRC += src/vtts_text_da.c
 TEXT_HDR += src/vtts_text_da.h src/vtts_text_da_tables.h
 TEXT_SRC += src/vtts_text_nsp.c src/vtts_text_km.c src/vtts_text_my.c
-TEXT_HDR += src/vtts_text_sent_tables.h
+TEXT_HDR += src/vtts_text_sent_tables.h src/vtts_text_dot.h
 TEXT_HDR += src/vtts_text_nsp.h src/vtts_text_km.h src/vtts_text_km_tables.h src/vtts_text_my.h src/vtts_text_my_tables.h
+# Sentence splitter for long text (vtts_text_split_next): the front-end's dot rules per mode, no
+# model, no lexicon
+build/split_test: src/vtts_text_split.c include/vtts_text_split.h src/vtts_text_dot.h test/split_test.c $(TEXT_SRC) $(TEXT_HDR)
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SAN) -Isrc src/vtts_text_split.c $(TEXT_SRC) test/split_test.c -o $@
+
 build/text_test: $(TEXT_SRC) test/text_test.c $(TEXT_HDR)
 	mkdir -p build
 	$(CC) $(CFLAGS) $(SAN) -Isrc $(TEXT_SRC) test/text_test.c -o $@

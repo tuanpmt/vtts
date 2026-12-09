@@ -1045,6 +1045,12 @@ int vtts_de_next_sentence(const uint32_t *s, int n, vtts_de_split *st, int *ps, 
     return 0;
 }
 
+int vtts_de_keeps_dot(const uint32_t *s, int n, int i) {
+    int r = i - 1; /* the run of end marks before the white space, as vtts_de_next_sentence finds it */
+    while (r > 0 && end_mark(s[r - 1])) r--;
+    return i >= 1 && i < n && s[i - 1] == '.' && i - r == 1 && keep_dot(s, n, 0, i);
+}
+
 /* ======================= tagging (latin.latin_word_lang, mode de) ======================= */
 
 static int de_foreign(const char *w, int n) { /* g2p_de._foreign of a word with sch replaced by S */
