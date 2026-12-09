@@ -100,7 +100,13 @@ build/ja_lex.bin: ../src/vtts/frontend/lexicons/ja/words.tsv ../src/vtts/fronten
 	cd .. && uv run python scripts/frontend/build_ja_blob.py --out runtime/$@
 
 # Mandarin (VTTS_LANG_ZH) parity with text_to_ids(text, "zh") and the fuzz run in every mode.
-zh_test: build/text_test build/lex_en.bin build/zh_lex.bin
+# ZLEX blob read at every byte offset (no misaligned wide loads)
+build/zlex_align_test: $(TEXT_SRC) test/zlex_align_test.c $(TEXT_HDR)
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SAN) -Isrc $(TEXT_SRC) test/zlex_align_test.c -o $@
+
+zh_test: build/text_test build/lex_en.bin build/zh_lex.bin build/zlex_align_test
+	./build/zlex_align_test
 	./build/text_test --lex build/lex_en.bin --zh build/zh_lex.bin test/text_parity_zh.tsv
 	./build/text_test --fuzz --lex build/lex_en.bin --zh build/zh_lex.bin
 

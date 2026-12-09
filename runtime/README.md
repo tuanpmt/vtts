@@ -8,7 +8,7 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 |---|---|
 | `include/vtts.h` | Synthesis API: load a model, size the arena, durations, latent, decode, whole-utterance and streaming synthesis |
 | `include/vtts_text.h` | Device text front-end: UTF-8 text → token ids, one callback per sentence chunk |
-| `include/vtts_lex.h`, `include/vtts_zlex.h` | Readers of the English (VLEX) and Mandarin (ZLEX) blobs, read in place |
+| `include/vtts_lex.h`, `include/vtts_zlex.h` | Readers of the English (VLEX) and Mandarin (ZLEX) blobs, read in place; a ZLEX blob may sit at any byte offset (`test/zlex_align_test.c`) |
 | `include/vtts_port.h` | Port interface: int8 dot-product kernels and the parallel-for used to split work across cores |
 | `src/` | Model loader, synthesis graph, reference C kernels, text front-end and its generated tables |
 | `ports/esp32p4/`, `ports/esp32s3/` | SIMD int8 kernels (ESP32-P4 PIE, ESP32-S3 `ee.*` instructions) |

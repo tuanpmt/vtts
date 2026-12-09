@@ -129,6 +129,13 @@ def _zh_blob(path):
     return len(blob)
 
 
+def test_c_zlex_reader_alignment():
+    """The ZLEX reader gives the same answer for a blob at any byte offset (UBSan alignment checks)."""
+    subprocess.run(["make", "-s", "build/zlex_align_test"], cwd=RUNTIME, check=True)
+    r = subprocess.run([str(RUNTIME / "build" / "zlex_align_test")], check=False, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
+
+
 def test_c_mandarin_frontend_parity(tmp_path):
     """vtts_text_to_ids_ex in VTTS_LANG_ZH mode (token set zh-en, ZLEX + VLEX blobs) gives exactly
     text_to_ids(text, "zh"), and survives the fuzz run (mixed Han, ASCII, digits, random bytes)."""
