@@ -1,4 +1,4 @@
-# German stems for the compound split of frontend/de/g2p_de.py (hand-written, Apache-2.0).
+# German stems for the compound split of frontend/de/g2p_de.py (hand-written, licensed with vtts).
 # One lower-case stem per line, at least three letters; endings (-e -en -er -t -st -ung ...) and
 # linking elements are added by the rules. Annotations, only where the rules would read wrongly:
 # ":" after a vowel = long (bu:ch, mo:nd), "." after a vowel = short (bu.s), "'" before a vowel =

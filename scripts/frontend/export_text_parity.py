@@ -5,6 +5,9 @@ Usage: uv run python scripts/frontend/export_text_parity.py --sentences FILE... 
            eval/sets/*.jsonl --out runtime/test/text_parity_v2.tsv
        uv run python scripts/frontend/export_text_parity.py --zh --sentences data/zh/sentences.jsonl \
            --limit 3000 --out runtime/test/text_parity_zh.tsv
+       uv run python scripts/frontend/export_text_parity.py [--v2] --refresh --out runtime/test/text_parity[_v2].tsv
+--refresh recomputes the ids of an existing v1 or v2 fixture in place and adds the VI_READING_CASES (and for
+v2 the V2_EDGE cases) it lacks, when the sentence sources are not at hand.
 --v2 writes "mode<TAB>text<TAB>ids" lines (phoneme set v2) for vi, en and auto mode; --zh writes the
 same format for mode zh (token set zh-en). Without data/zh/sentences.jsonl, --zh generates Chinese
 sentences from the reading tables.
@@ -76,6 +79,83 @@ def supported(text: str) -> bool:
     return not UNSUPPORTED.search(text)
 
 
+# Vietnamese reading cases: approximated words (Đắk, Krông, Xtiêng), abbreviations, addresses (v2 only)
+VI_READING_CASES = [
+    "Tỉnh Đắk Lắk, Đăk Nông, huyện Krông Búk, Krông Pắc.", "Người Xtiêng, Mnông, Bru ở Tây Nguyên, đi Mát-xcơ-va.",
+    "Prông, Jrai, Kwang, clip, stop, Pro, KPI, USB, VTV, Đắkk, ĐẮK LẮK.", "Búk, Lắk, Đăk, xcơ, Krông, Mnông Gar.",
+    "UBND và HĐND tỉnh, ĐH Bách khoa, ĐHQG Hà Nội, trường THPT và THCS.",
+    "Theo NĐ-CP, Bộ GD&ĐT yêu cầu BHXH, BHYT, CCCD, CMND.", "CSGT, ĐBQH, LHQ, TGDĐ, VTV, VNPT, FPT, USB.",
+    "TP.HCM và TP. Hà Nội, GS.TS Nguyễn Văn A, PGS.TSKH Lê B, ThS Trần C.",
+    "Cty TNHH ABC, vd như KT-XH, KH&CN, QĐ-TTg, LĐ-TB&XH, đc không?", "Tp.HCM, UBMTTQ, CHXHCN Việt Nam, TP HCM.",
+    "ĐHQGHN, UBNDX, NĐ-CPX, GD&ĐTX, xĐH, TP.HCMX, Tp.hcm, ĐH-ĐHQG, SĐT của tôi, BĐS, GĐ.",
+    "Truy cập https://www.google.com/search để tìm.", "Xem tại vnexpress.net nhé.", "Mở youtube.com/watch?v=abc123 đi.",
+    "Gửi mail cho tuan.pm@fpt.com.vn nhé.", "Tải ở https://github.com/foo-bar/my_repo/releases.",
+    "Trang chính phủ chinhphu.vn và moh.gov.vn, dịch vụ công dichvucong.gov.vn.",
+    "Vào (https://x.com/a), rồi www.Example.COM/Path/. Xong!", "Email: a@b.com. Hoặc A.B+c_d%e@mail.Example-1.io!",
+    "Phiên bản 2.5 và file.io, abc.comx, v1.app, Node.js, x.com-y, a..com, -a.com, a-.com, 3.com, đ.com, aở.vn.",
+    "http://localhost:8080/api/v1#top, https:// trống, www. trống, https://tin-tức.vn/bài-viết?id=1.",
+    "Liên hệ hotro@vtts.dev hoặc https://huggingface.co/tuanpm/vtts; cảm ơn.", "Visit google.com for more.",
+    "Truy cập fpt.vn, vtv.vn, zing.me, abc.info, x.biz, y.tv, z.xyz, a.org, b.edu, c.ai, d.co, e.dev.",
+    "@user và #tag, a@b, @, x@y.z, me@ex.com.vn.",
+]
+
+
+def vi_pseudo_cases(n: int = 300, seed: int = 0) -> list[str]:
+    """Random words with consonant clusters, foreign letters, odd finals and tone marks: the
+    approximated reading (normalize.approximate) and the spelling of toned letters."""
+    import random
+    import unicodedata
+
+    rnd = random.Random(seed)
+    cons = list("bcdđghklmnpqrstvxfjwz") + ["ch", "tr", "th", "ph", "kh", "nh", "ng", "ngh", "gh", "gi", "qu"]
+    vow = list("aăâeêioôơuưy") + ["iê", "uô", "ươ", "oa", "oe", "uy", "ai", "ao", "au", "ay", "âu", "eo", "oi", "ưu"]
+    fin = ["", "", "c", "k", "ch", "m", "n", "ng", "nh", "p", "t", "kk", "s", "w", "f", "z", "j", "l", "r"]
+
+    def word() -> str:
+        w = "".join(rnd.choice(cons) for _ in range(rnd.choice([1, 1, 2, 3]))) + rnd.choice(vow) + rnd.choice(fin)
+        if rnd.random() < 0.3:
+            w = rnd.choice(vow) + rnd.choice(fin) + w
+        vs = [i for i, ch in enumerate(w) if ch in "aăâeêioôơuưy"]
+        if vs and rnd.random() < 0.6:
+            i = rnd.choice(vs)
+            w = w[:i + 1] + rnd.choice(["̀", "́", "̉", "̃", "̣"]) + w[i + 1:]
+        w = unicodedata.normalize("NFC", w)
+        r = rnd.random()
+        return w.upper() if r < 0.15 else w.capitalize() if r < 0.35 else w
+
+    return [" ".join(word() for _ in range(rnd.randint(1, 5))) for _ in range(n)]
+
+
+# the device reads URLs, e-mails and domains of the vi and auto modes (read_addresses)
+V2_UNSUPPORTED = re.compile(
+    r"\$|\d{4}-\d{2}-\d{2}|(?<!\d)0\d{2,3}[. ]?\d{3}[. ]?\d{3,4}"
+    r"|\d\s?(?:đ|đồng|vnđ|vnd|usd|km|kg|cm|mm|ml|m|g|l|°)(?![^\W\d_])", re.IGNORECASE)
+
+
+def v2_supported(text: str) -> bool:
+    """The vi and auto modes of the device front-end (vi/auto sentences)."""
+    return not V2_UNSUPPORTED.search(text)
+
+
+def refresh_lines(path: Path, v2: bool) -> list[str]:
+    """The rows of an existing fixture with ids recomputed, plus the VI_READING_CASES (and for v2 the
+    V2_EDGE cases) that are missing; for when the sentence sources are not at hand."""
+    rows = [x.split("\t") for x in path.read_text(encoding="utf-8").splitlines() if x]
+    cases = [(r[0], r[1]) if v2 else (None, r[0]) for r in rows]
+    seen = set(cases)
+    extra = [(m, t) for t in VI_READING_CASES + V2_EDGE + vi_pseudo_cases(150) for m in ("vi", "auto")] if v2 else \
+        [(None, t) for t in VI_READING_CASES + vi_pseudo_cases(300)]
+    for case in extra:
+        if case not in seen and (v2 or supported(case[1])) and (not v2 or v2_supported(case[1])):
+            cases.append(case)
+            seen.add(case)
+    out = []
+    for mode, text in cases:
+        ids = ";".join(" ".join(map(str, c)) for c in text_to_ids(text, mode))
+        out.append(f"{mode}\t{text}\t{ids}" if v2 else f"{text}\t{ids}")
+    return out
+
+
 V2_EDGE = [
     "Đã kết nối Bluetooth với AirPods, pin còn 80%.", "Mở Spotify và play playlist Chill Vibes nhé.",
     "Chip ESP32-P4 chạy nhanh hơn ESP32-S3.", "Your package arrives on Tuesday, November 18, at 2:30 p.m.",
@@ -102,6 +182,7 @@ def v2_lines(paths: list[Path], limit: int | None) -> list[str]:
     if limit and len(rows) > limit:
         rows = rnd.sample(rows, limit)
     cases = [("vi", t) for t in V2_EDGE] + [("en", t) for t in V2_EDGE] + [("auto", t) for t in V2_EDGE]
+    cases += [(m, t) for t in VI_READING_CASES + vi_pseudo_cases(150) for m in ("vi", "auto")]
     for r in rows:
         mode = "en" if r.get("lang") == "en" else "vi"
         cases.append((mode, r["text"]))
@@ -110,7 +191,7 @@ def v2_lines(paths: list[Path], limit: int | None) -> list[str]:
     out = []
     for mode, text in cases:
         text = text.replace("\t", " ").replace("\n", " ")
-        if mode != "en" and not supported(text):  # Vietnamese device normalizer subset, as for v1
+        if mode != "en" and not v2_supported(text):  # Vietnamese device normalizer subset
             continue
         out.append(f"{mode}\t{text}\t" + ";".join(" ".join(map(str, c)) for c in text_to_ids(text, mode)))
     return out
@@ -2580,6 +2661,8 @@ def main() -> None:
     ap.add_argument("--sw", action="store_true", help="mode sw (token set sw-en) cases")
     ap.add_argument("--fe", choices=("fi", "el"), help="mode fi|el (token set fi-en|el-en) cases")
     ap.add_argument("--v2", action="store_true")
+    ap.add_argument("--refresh", action="store_true",
+                    help="v1 or --v2: recompute the ids of the --out fixture in place and add VI_READING_CASES")
     ap.add_argument("--zh", action="store_true", help="mode zh (token set zh-en) cases")
     ap.add_argument("--ko", action="store_true", help="mode ko (token set ko-en) cases")
     ap.add_argument("--hi", action="store_true", help="mode hi (token set hi-en) cases")
@@ -2674,6 +2757,11 @@ def main() -> None:
     if a.zh or a.ko or a.hi or a.th or a.ar:
         lines = (zh_lines if a.zh else ko_lines if a.ko else hi_lines if a.hi else th_lines if a.th
                  else ar_lines)(a.sentences, a.limit, a.fuzz)
+        a.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"wrote {len(lines)} cases to {a.out}")
+        return
+    if a.refresh:
+        lines = refresh_lines(a.out, a.v2)
         a.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"wrote {len(lines)} cases to {a.out}")
         return

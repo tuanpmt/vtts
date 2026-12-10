@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* selftest.c -- SIMD kernels against plain C: random dots, multi-row dots, weights read from the
  * embedded model, both cores at once (internal RAM and PSRAM), and throughput lines. On the
  * ESP32-S3, fusetest also checks the fused ld.ip kernel (memory x cores x interrupts); memtest runs

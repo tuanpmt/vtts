@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_km.c -- Khmer front-end of the device (token set km-en): spelling folds, word
  * segmentation over the word list, orthographic clusters, syllables, onsets, rhymes and the
  * override readings (mirrors src/vtts/frontend/km/g2p_km.py), and the normalizer spec of

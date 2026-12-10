@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ltx.h -- helpers shared by the Latin-script front-ends that are compiled one by one
  * (vtts_text_it.c, vtts_text_tr.c): UTF-8 table strings, an output buffer of code points, the
  * number pattern of latin_norm.NUM and the steps of latin_norm (pauses, finish) and of latin.py

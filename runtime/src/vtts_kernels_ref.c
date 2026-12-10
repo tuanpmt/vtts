@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_kernels_ref.c -- portable reference kernels (weak so a port can override). */
 #include "vtts_port.h"
 

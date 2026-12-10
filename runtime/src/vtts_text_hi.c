@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_hi.c -- Hindi front-end of the device (token set hi-en): Devanagari letters to phonemes
  * with the nasal and schwa-deletion rules and the exception table (mirrors
  * src/vtts/frontend/hi/g2p_hi.py), and normalization (mirrors src/vtts/frontend/hi/normalize_hi.py).

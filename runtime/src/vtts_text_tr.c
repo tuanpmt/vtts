@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_tr.c -- Turkish device front-end (token set tr-en). Mirrors src/vtts/frontend/tr/
  * (normalize_tr.py pass by pass, g2p_tr.py), the Turkish rules of latin.py (latin_word_lang,
  * split_elision) and latin_norm.py. All tables are in the generated vtts_text_tr_tables.h; no

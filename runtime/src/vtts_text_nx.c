@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nx.c -- the parts of the Dutch, Swedish and Norwegian device front-ends that do not
  * depend on the language: helpers, the scanner normalizer (src/vtts/frontend/scan_norm.py, step by
  * step), the sentence split (scan_norm.split_sentences) and the tagging of plain Latin words
@@ -796,6 +796,11 @@ static int keeps_dot(const vtts_nx_spec *sp, const uint32_t *s, int z, int i) {
         if (all) return 1;
     }
     return 0;
+}
+
+int vtts_nx_keeps_dot(int lang, const uint32_t *t, int z, int i) {
+    const nx_lang_t *L = lang_of(lang);
+    return L && i >= 0 && i < z && t[i] == '.' && keeps_dot((const vtts_nx_spec *)L->spec, t, z, i);
 }
 
 static int all_space(const uint32_t *t, int a, int b) {

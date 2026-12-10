@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* app.h -- state and functions shared by the firmware modules:
  *   main.c     start-up: models, memory, tasks
  *   synth.c    text or token ids -> PCM, SAID / DUMPED / REPORT lines

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_lo.c -- Lao front-end of the device (token set lo-en): word segmentation over the word
  * list, syllables by the lowest-cost split over the spelling patterns, consonant classes and the six
  * tones of Vientiane Lao (mirrors src/vtts/frontend/lo/g2p_lo.py), and normalization (mirrors

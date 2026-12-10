@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_lo.h -- Lao pieces of the device front-end (internal), token set lo-en. Mirrors
  * src/vtts/frontend/lo/ (normalize_lo.py, g2p_lo.py); tables in vtts_text_lo_tables.h, no blob.
  *

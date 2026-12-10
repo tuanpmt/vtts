@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_lt.h -- Latin-script pair languages of the device front-end (internal): Spanish
  * (es-en), Indonesian (id-en) and Brazilian Portuguese (pt-en). Mirrors src/vtts/frontend/es/,
  * id/, pt/, latin.py and latin_norm.py. All tables are in the generated vtts_text_tables.h. */

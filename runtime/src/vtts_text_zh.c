@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_zh.c -- Mandarin front-end of the device (token set zh-en): ZLEX reader, readings by
  * forward maximum matching (mirrors src/vtts/frontend/zh/g2p_zh.py) and normalization (mirrors
  * src/vtts/frontend/zh/normalize_zh.py). */

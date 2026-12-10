@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_sw.c -- Swahili (sw-en) of the device front-end. Mirrors src/vtts/frontend/latin.py
  * (tagging of plain Latin words in the sw pair: word lists, CamelCase, acronyms, valid_spelling),
  * latin_norm.py and sw/normalize_sw.py (normalization, pass by pass, with the regexes' backtracking

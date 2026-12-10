@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* speaker_bt_audio.c -- speaker behind an external Bluetooth audio chip that owns the I2S link (the
  * Metalio E-INK4-Plus "ble_chip"): the chip is the I2S master at a fixed rate (BSP_I2S_RATE, 16 kHz),
  * takes AT commands on a UART, and plays through an amplifier (NS4150) whose enable pin and the chip's

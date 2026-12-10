@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* resample_test.c -- streaming sample-rate converter (vtts_resample.h): chunked equals one-shot,
  * output length, passband gain and phase, alias rejection, noise, DC and clipping.
  * usage: resample_test [-v]   (exit status 0 when every check passes) */
@@ -8,6 +8,10 @@
 #include <string.h>
 
 #include "vtts_resample.h"
+
+#ifndef M_PI /* not declared by <math.h> under -std=c99 */
+#define M_PI 3.14159265358979323846
+#endif
 
 static int fails, verbose;
 

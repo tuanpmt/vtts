@@ -32,6 +32,7 @@ resample_test: build/resample_test
 	./build/resample_test
 .PHONY: resample_test
 
+
 build/stream_test: $(SRC) test/stream_test.c include/vtts.h
 	mkdir -p build
 	$(CC) $(CFLAGS) $(SAN) $(SRC) test/stream_test.c -lm -o $@
@@ -56,8 +57,14 @@ TEXT_HDR += src/vtts_text_lo.h src/vtts_text_lo_tables.h
 TEXT_SRC += src/vtts_text_da.c
 TEXT_HDR += src/vtts_text_da.h src/vtts_text_da_tables.h
 TEXT_SRC += src/vtts_text_nsp.c src/vtts_text_km.c src/vtts_text_my.c
-TEXT_HDR += src/vtts_text_sent_tables.h
+TEXT_HDR += src/vtts_text_sent_tables.h src/vtts_text_dot.h
 TEXT_HDR += src/vtts_text_nsp.h src/vtts_text_km.h src/vtts_text_km_tables.h src/vtts_text_my.h src/vtts_text_my_tables.h
+# Sentence splitter for long text (vtts_text_split_next): the front-end's dot rules per mode, no
+# model, no lexicon
+build/split_test: src/vtts_text_split.c include/vtts_text_split.h src/vtts_text_dot.h test/split_test.c $(TEXT_SRC) $(TEXT_HDR)
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SAN) -Isrc src/vtts_text_split.c $(TEXT_SRC) test/split_test.c -o $@
+
 build/text_test: $(TEXT_SRC) test/text_test.c $(TEXT_HDR)
 	mkdir -p build
 	$(CC) $(CFLAGS) $(SAN) -Isrc $(TEXT_SRC) test/text_test.c -o $@
@@ -100,7 +107,13 @@ build/ja_lex.bin: ../src/vtts/frontend/lexicons/ja/words.tsv ../src/vtts/fronten
 	cd .. && uv run python scripts/frontend/build_ja_blob.py --out runtime/$@
 
 # Mandarin (VTTS_LANG_ZH) parity with text_to_ids(text, "zh") and the fuzz run in every mode.
-zh_test: build/text_test build/lex_en.bin build/zh_lex.bin
+# ZLEX blob read at every byte offset (no misaligned wide loads)
+build/zlex_align_test: $(TEXT_SRC) test/zlex_align_test.c $(TEXT_HDR)
+	mkdir -p build
+	$(CC) $(CFLAGS) $(SAN) -Isrc $(TEXT_SRC) test/zlex_align_test.c -o $@
+
+zh_test: build/text_test build/lex_en.bin build/zh_lex.bin build/zlex_align_test
+	./build/zlex_align_test
 	./build/text_test --lex build/lex_en.bin --zh build/zh_lex.bin test/text_parity_zh.tsv
 	./build/text_test --fuzz --lex build/lex_en.bin --zh build/zh_lex.bin
 
@@ -147,8 +160,9 @@ it_tr_test: build/text_test build/lex_en.bin
 
 # All text front-end tests (no model needed); the model golden tests run from pytest.
 test: build/token_set_test build/text_test build/lex_test build/en_norm_test build/lex_en.bin build/zh_lex.bin build/ja_lex.bin \
-      build/ru_lex.bin
+      build/ru_lex.bin build/split_test
 	./build/token_set_test
+	./build/split_test
 	./build/text_test test/text_parity.tsv
 	./build/text_test --lex build/lex_en.bin test/text_parity_v2.tsv
 	./build/lex_test build/lex_en.bin test/lex_expect.tsv

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ar.c -- Arabic front-end of the device (token set ar-en): vowel restoration (spelling
  * table, the word's own marks, the word table with clitics and endings, word patterns, the default
  * reading), the pausal reading and stress (mirrors src/vtts/frontend/ar/g2p_ar.py), and

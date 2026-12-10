@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* bench.c -- host speed of the reference kernels: RTF and effective MMAC/s.
  * usage: bench MODEL.vtts N_TOKENS FRAMES_PER_TOKEN MMAC_PER_SECOND_OF_AUDIO */
 #include <stdio.h>

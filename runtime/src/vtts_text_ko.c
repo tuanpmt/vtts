@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ko.c -- Korean front-end of the device (token set ko-en): Hangul decomposition, the
  * exception table and the ordered pronunciation rules (mirrors src/vtts/frontend/ko/g2p_ko.py and
  * hangul.py), and normalization (mirrors src/vtts/frontend/ko/normalize_ko.py). All tables are in

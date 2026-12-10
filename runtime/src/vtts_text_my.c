@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_my.c -- Burmese front-end of the device (token set my-en): Zawgyi detection and
  * conversion, canonical mark order (mirrors src/vtts/frontend/my/zawgyi.py), syllables, onsets, rhymes
  * and tones (mirrors my/g2p_my.py), and the normalizer spec of my/normalize_my.py on the shared engine

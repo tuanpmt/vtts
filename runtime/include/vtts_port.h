@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_port.h -- the few kernels a port may accelerate (SIMD), with portable defaults. */
 #ifndef VTTS_PORT_H
 #define VTTS_PORT_H

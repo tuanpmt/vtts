@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_zh.h -- Mandarin pieces of the device front-end (internal). */
 #ifndef VTTS_TEXT_ZH_H
 #define VTTS_TEXT_ZH_H

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* tca9555.h -- minimal TCA9555 / PCA9555 16-bit I2C I/O expander driver: outputs only.
  * Pin numbers are 0..15: P0.0..P0.7 are 0..7, P1.0..P1.7 are 8..15. */
 #pragma once

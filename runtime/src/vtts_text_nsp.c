@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nsp.c -- normalization engine shared by the Khmer and Burmese front-ends, pass by pass
  * like src/vtts/frontend/nospace_norm.py (the passes follow the Thai normalizer, vtts_text_th.c).
  * Each regex pass is one function from buffer s (n code points) to buffer d; matches are found

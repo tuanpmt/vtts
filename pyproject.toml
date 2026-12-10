@@ -2,7 +2,7 @@
 name = "vtts"
 version = "0.3.2"
 description = "Tiny Vietnamese text-to-speech: front-end, distillation pipeline, C runtime for ESP32-P4"
-license = "Apache-2.0"
+license = "PolyForm-Noncommercial-1.0.0"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

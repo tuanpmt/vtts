@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_fr.c -- French (fr-en) language module of the device front-end. Mirrors
  * src/vtts/frontend/fr/normalize_fr.py (normalization pass by pass, then liaison), fr/g2p_fr.py
  * (silent letters, endings, letter rules, e muet, mid vowels) and the fr rules of lang.py and

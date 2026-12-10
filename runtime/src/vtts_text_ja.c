@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ja.c -- Japanese front-end of the device (token set ja-en): JLEX reader and NFKC,
  * readings by forward longest match (mirrors src/vtts/frontend/ja/g2p_ja.py), kana -> phonemes
  * (ja/kana.py) and normalization (ja/normalize_ja.py). */

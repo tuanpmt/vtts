@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_port_s3.c -- ESP32-S3 SIMD kernels for the vtts runtime (overrides the weak C ones).
  *
  * The S3's 128-bit extension multiplies 16 signed bytes per instruction and accumulates into

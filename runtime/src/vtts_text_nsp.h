@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nsp.h -- normalization engine for scripts written without spaces between words
  * (Khmer, Burmese), mirroring src/vtts/frontend/nospace_norm.py (internal). */
 #ifndef VTTS_TEXT_NSP_H

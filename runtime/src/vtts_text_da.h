@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_da.h -- Danish pair language of the device front-end (internal), token set da-en.
  * Mirrors src/vtts/frontend/da/ (normalize_da.py, g2p_da.py), the Danish rules of latin.py and the
  * helpers of latin_norm.py. Tables (with the NST readings of the frequent words) are generated into

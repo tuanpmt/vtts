@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_lt.c -- Latin-script pair languages of the device front-end: Spanish (es-en),
  * Indonesian (id-en) and Brazilian Portuguese (pt-en). Mirrors src/vtts/frontend/latin.py
  * (tagging of plain Latin words), latin_norm.py and es|id|pt/normalize_*.py (normalization, pass by
@@ -1481,7 +1481,7 @@ int vtts_lt_word_lang(int lang, const uint32_t *w, int n) {
             for (int k = a; k < b; k++) caps &= upper_az(w[k]);
             all_caps &= caps;
             if (all_valid) {
-                if (len >= (int)sizeof part) all_valid = 0; /* longer than any word the rules accept is not checked */
+                if (len <= 0 || len >= (int)sizeof part) all_valid = 0; /* longer than any word the rules accept is not checked */
                 else {
                     for (int k = 0; k < len; k++) part[k] = (char)(w[a + k] | 32);
                     part[len] = 0;

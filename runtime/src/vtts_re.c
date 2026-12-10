@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_re.c -- backtracking matcher over the parse trees of Python `re` patterns (see vtts_re.h). */
 #include "vtts_langs.h"
 #if VTTS_ENABLE_RU || VTTS_ENABLE_PL /* its only users; else an empty unit */

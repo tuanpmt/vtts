@@ -1,0 +1,5 @@
+description: "vtts: small Vietnamese and multilingual text-to-speech runtime (int8, streaming, no malloc)"
+url: "https://github.com/tuanpmt/vtts"
+license: "PolyForm-Noncommercial-1.0.0"
+dependencies:
+  idf: ">=5.1"

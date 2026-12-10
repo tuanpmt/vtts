@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_re.h -- a small backtracking matcher for Python `re` patterns of the text front-ends
  * (internal).
  *

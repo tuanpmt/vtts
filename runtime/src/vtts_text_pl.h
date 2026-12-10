@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_pl.h -- Polish pieces of the device front-end (internal). Compiled when VTTS_ENABLE_PL
  * is non-zero (vtts_langs.h; the default); with VTTS_ENABLE_PL=0 the module is an empty unit. */
 #ifndef VTTS_TEXT_PL_H

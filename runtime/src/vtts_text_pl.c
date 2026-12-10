@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_pl.c -- Polish front-end of the device (token set pl-en): the Latin-script tagging of
  * latin.py for "pl", the spelling, nasal-vowel, voicing and stress rules (mirrors
  * src/vtts/frontend/pl/g2p_pl.py) and normalization (mirrors src/vtts/frontend/pl/normalize_pl.py).
@@ -154,7 +154,7 @@ int vtts_pl_word_lang(const uint32_t *w, int n) {
             for (int k = a; k < b; k++) caps &= upper_az(w[k]);
             all_caps &= caps;
             if (all_valid) {
-                if (len >= (int)sizeof part) all_valid = 0;
+                if (len <= 0 || len >= (int)sizeof part) all_valid = 0;
                 else {
                     for (int k = 0; k < len; k++) part[k] = (char)(w[a + k] | 32);
                     part[len] = 0;

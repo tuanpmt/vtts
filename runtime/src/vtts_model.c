@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_model.c -- parse a VTTS model blob (format version 1) (docs/model-format.md). */
 #include <string.h>
 

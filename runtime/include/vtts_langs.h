@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_langs.h -- which optional languages of the device front-end are compiled in.
  *
  * Vietnamese and English (phoneme sets v1 and v2: token sets v1, vi-en) are always built. Every

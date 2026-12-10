@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_tl.h -- Tagalog (Filipino) pair language of the device front-end (internal), token set
  * tl-en. Mirrors src/vtts/frontend/tl/ (normalize_tl.py, g2p_tl.py), the Tagalog rules of latin.py
  * and the helpers of latin_norm.py. Tables are generated into vtts_text_tl_tables.h; no blob.

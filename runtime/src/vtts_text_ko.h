@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ko.h -- Korean pieces of the device front-end (internal). */
 #ifndef VTTS_TEXT_KO_H
 #define VTTS_TEXT_KO_H

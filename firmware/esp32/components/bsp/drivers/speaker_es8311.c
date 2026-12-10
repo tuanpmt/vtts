@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* speaker_es8311.c -- ES8311 codec (I2C control, I2S data) and an amplifier enable pin.
  * Board pins: BSP_I2C_PORT, BSP_I2C_SDA, BSP_I2C_SCL, BSP_I2S_PORT, BSP_I2S_MCLK, BSP_I2S_BCLK,
  * BSP_I2S_WS, BSP_I2S_DOUT, BSP_PA_EN. */

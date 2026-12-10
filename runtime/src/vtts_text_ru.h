@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ru.h -- Russian pieces of the device front-end (internal). Compiled when VTTS_ENABLE_RU
  * is non-zero (vtts_langs.h; the default); with VTTS_ENABLE_RU=0 the module is an empty unit. */
 #ifndef VTTS_TEXT_RU_H

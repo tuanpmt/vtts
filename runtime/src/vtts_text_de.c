@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_de.c -- German front-end of the device (token set de-en). Mirrors
  * src/vtts/frontend/de/normalize_de.py (normalization pass by pass, split_sentences_de),
  * latin.latin_word_lang in mode "de" and de/g2p_de.py (morph split, graphemes, stress, sounds).
@@ -1043,6 +1043,12 @@ int vtts_de_next_sentence(const uint32_t *s, int n, vtts_de_split *st, int *ps, 
         if (b > a) { *ps = a; *pe = b; return 1; }
     }
     return 0;
+}
+
+int vtts_de_keeps_dot(const uint32_t *s, int n, int i) {
+    int r = i - 1; /* the run of end marks before the white space, as vtts_de_next_sentence finds it */
+    while (r > 0 && end_mark(s[r - 1])) r--;
+    return i >= 1 && i < n && s[i - 1] == '.' && i - r == 1 && keep_dot(s, n, 0, i);
 }
 
 /* ======================= tagging (latin.latin_word_lang, mode de) ======================= */

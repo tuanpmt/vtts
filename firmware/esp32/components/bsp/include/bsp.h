@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* bsp.h -- board support interface of the vtts firmware.
  *
  * A board is a folder components/bsp/boards/<id>/ with:

@@ -68,6 +68,39 @@ Python: `PRODUCT_CODE` in `normalize.py` and `en/normalize_en.py`. C: the code s
 
 Every reading must be valid Vietnamese syllables; `tests/frontend/test_lexicons.py` checks this, so a typo fails the tests instead of being spelled out at run time.
 
+`abbreviations.tsv` holds the abbreviations Vietnamese read as the full phrase: administration (`UBND`, `HĐND`, `ĐBQH`, `CSGT`, `TP`, `Tp.HCM`), legal documents (`NĐ-CP`, `QĐ-TTg`), ministries (`GD&ĐT`, `KH&CN`, `LĐ-TB&XH`), education and titles (`ĐHQG`, `ĐH`, `THPT`, `THCS`, `GS.TS`, `PGS`, `ThS`), insurance and papers (`BHXH`, `BHYT`, `CCCD`, `CMND`, `SĐT`), companies and organizations (`TNHH`, `Cty`, `TGDĐ`, `CLB`, `LHQ`) and a few everyday forms (`vd`, `đc`). Acronyms that Vietnamese read as letters (`VTV`, `VNPT`, `FPT`, `USB`, `MV`) are not in the table and are spelled; neither are short ambiguous forms (`k`, `ko`, `CP` alone, `TT`, `ĐT`). Longest key first, so `ĐHQG` is not `ĐH` + `QG`, `NĐ-CP` is not `NĐ` + `CP` and `TP.HCM` is not `TP.` + `HCM`. In bilingual mode a key is Vietnamese like the rest of the table (all-caps keys up to 5 letters were already; `UBMTTQ`, `CHXHCN`, `Cty`, `ThS` are Vietnamese because they are keys).
+
+### Words that are not syllables
+
+A word that is neither a syllable nor a loanword gets a Vietnamese-ized reading before it is spelled (`normalize.approximate`; C: `push_approx` in `vtts_text.c`), so ethnic-minority place names and old transliterations are read, not spelled:
+
+| Rule | Example |
+|---|---|
+| final `k` → `c` | `Đắk` → đắc, `Búk` → búc |
+| a stop final (`c ch p t`) takes sắc unless it has nặng | `Đăk` → đắc, `clip` → cờ líp |
+| an invalid onset cluster: its first consonant (longest valid onset) is read as its letter sound with "ờ" | `Krông` → cờ rông, `Xtiêng` → xờ tiêng, `Mnông` → mờ nông, `Bru` → bờ ru, `Mát-xcơ-va` → mát xờ cơ va |
+| `f` → ph, `j` → gi, `z` → d, `w` → qu after k/c/q, else u | `Jrai` → giờ rai, `Kwang` → quang |
+
+The rules are applied recursively (a peeled rest can end in `k`); a word with more than 3 consonants before its first vowel is not approximated (`Mnkrông` is spelled); every output word is a syllable. When nothing works the word is spelled as before (`Đắkk`, `smart`). ASCII upper-case words of two or more letters are acronyms and are always spelled (`KPI` → ca pê i, not cờ pi); upper case with Vietnamese letters is a word (`ĐẮK LẮK` → đắc lắc). In bilingual mode a plain Latin word that is not a syllable is English, so these rules reach words with Vietnamese letters (and neutral chunks); the phoneme set v1 path applies them to every word.
+
+### URLs, e-mails and domains (bilingual vi and auto modes)
+
+Before a Vietnamese sentence is tagged (mode `vi`, or `auto` when the sentence is Vietnamese), `normalize.read_addresses` rewrites a URL (`https://…`, `http://…`, `www.…`), an e-mail or a bare domain (`label(.label)*.TLD` with the TLDs `com net org vn edu gov io ai app dev co me info biz tv xyz`, so `.com.vn` chains too, with an optional `/path`) into words:
+
+- the scheme is dropped, so is everything from `?` or `#` on (query strings), a trailing `/`, and trailing sentence marks stay on the last word;
+- separators are spoken: `.` chấm, `/` gạch chéo, `@` a còng, `-` gạch ngang, `_` gạch dưới, `:` hai chấm, `+` cộng; other symbols are dropped;
+- a letter piece that is a syllable is read in Vietnamese (`com`, `net`, `my`), a piece without a vowel is spelled with the Vietnamese letter names (`www` → vê kép vê kép vê kép, `vn` → vê en nờ, `fpt`; so `.vn` is never the abbreviation `VN`), any other piece is lower-cased and read by the English front-end (`google`, `github`, `youtube`, `releases`); a loanword key is read from the table (`app` → áp);
+- digits are read one by one.
+
+| Text | Reading |
+|---|---|
+| `https://www.google.com/search` | vê kép vê kép vê kép chấm *google* chấm com gạch chéo *search* |
+| `vnexpress.net` | *vnexpress* chấm net |
+| `youtube.com/watch?v=abc123` | *youtube* chấm com gạch chéo *watch* |
+| `tuan.pm@fpt.com.vn` | *tuan* chấm pê em mờ a còng ép pê tê chấm com chấm vê en nờ |
+
+(*italic*: English.) The English front-end keeps its own address rules, and an English sentence in `auto` mode is not rewritten. The phoneme set v1 path (`lang=None`) keeps `_read_address` (every piece Vietnamese or spelled). C: `v2_addresses` in `vtts_text.c` rewrites the sentence in place before `v2_sentence`, so the device gives the same ids.
+
 ## English
 
 English uses CMUdict (pinned commit, BSD) and letter-to-sound rules learned from it, plus rules in `en/normalize_en.py` (numbers, money, dates, times, units, abbreviations, acronyms of up to 4 letters spelled).
@@ -884,7 +917,7 @@ flowchart LR
 
 **Stress:** a stressed prefix (an-, auf-, un- …) or else the first stem carries the primary stress; über- unter- hinter- wider- are unstressed before a verb ending or -ung (übersetzen, Unterstützung, but Unterricht, Überblick). Inside a stem: a `'` of the stem list; else a stressed foreign ending (-ion -ität -ieren -ie -ur -ent -ant -enz -anz -inz -al -ell -ett -iv -ös -eur -är -at -on -ar -il -ol -ee -ei -ismus -ist -ekt -akt -ikt -ukt -ept -ess -amm, a long vowel + consonant + e in a word of three or more syllables: Tomate, Maschine); the syllable before -ik -iker -ika -ikum -ium -ius -ien -isch -tor (Technik, Musiker, Gymnasium, politisch, Direktor; Musik, Politik, Republik are stressed on -ik); else the first syllable. Compounds of nord/süd with ost/west stress the second part (Nordosten). Unstressed -ie/-ien: Familie, Linie, Serie, Studie, Ferien, Italien, Spanien (`j @`).
 
-**Tables** (`lexicons/de/`, all hand-written, Apache-2.0): `stems.txt` (stems for the split), `overrides.tsv` (about 240 words with their phonemes: articles, pronouns, prepositions, conjunctions and auxiliaries without stress; adverbs stressed on the second part such as zurück, vielleicht, dabei, darauf; frequent words the rules miss such as Abend, gestern, Hotel, Jahrhundert, Österreich), `native.txt` (German words also in the English list or that look English: in, was, Name, Chef) and `english.txt` (English words German text borrows whose spelling fits German: Update, Laptop, Meeting).
+**Tables** (`lexicons/de/`, all hand-written, licensed with vtts): `stems.txt` (stems for the split), `overrides.tsv` (about 240 words with their phonemes: articles, pronouns, prepositions, conjunctions and auxiliaries without stress; adverbs stressed on the second part such as zurück, vielleicht, dabei, darauf; frequent words the rules miss such as Abend, gestern, Hotel, Jahrhundert, Österreich), `native.txt` (German words also in the English list or that look English: in, was, Name, Chef) and `english.txt` (English words German text borrows whose spelling fits German: Update, Laptop, Meeting).
 
 **Language of a word** (`latin.latin_word_lang` with `de`): ä ö ü ß make a word German; then the Latin-script rules, with `valid_spelling` rejecting English letter groups (initial or final sh, wh, tch, final th, gh, ght, igh, ou, oy, final -y, -ay, -ey, -ing (not -ling), initial sl sm sn sw tw wr, c outside ch/ck/sch, q without u). On the 20,734 Wikipedia sentences of the corpus 2.5% of the words are tagged English, nearly all English and Romance names and titles.
 
@@ -1948,6 +1981,7 @@ Applications will be able to add their own entries without rebuilding the firmwa
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | Vietnamese: URLs, e-mails and bare domains read as words in the bilingual vi/auto modes (`read_addresses`), about 110 new abbreviations (`UBND`, `NĐ-CP`, `GD&ĐT`, `THPT`, `BHXH`, `CCCD` …), approximated reading of non-syllable words before spelling (`Đắk` → đắc, `Krông` → cờ rông); Python and C. |
 | 2026-11-19 | French front-end in C: mode `VTTS_LANG_FR` behind `VTTS_ENABLE_FR`, tables compiled into `vtts_text_fr_tables.h` (no blob), exact parity with Python. |
 | 2026-11-19 | French front-end in Python: token set `fr-en`, silent letters, -ent and -er endings, nasal vowels, e muet, mid vowels by position, liaison and elision, `lexicons/fr/`, French number reading, mode `fr`. |
 | 2026-11-19 | Italian and Turkish front-ends in C: modes `VTTS_LANG_IT`, `VTTS_LANG_TR`, tables in `vtts_text_it_tables.h` / `vtts_text_tr_tables.h` (no blob), each compiled only with `VTTS_ENABLE_IT` / `VTTS_ENABLE_TR`, exact parity with Python. |

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_sw.h -- Swahili + English (token set sw-en) of the device front-end (internal). Mirrors
  * src/vtts/frontend/sw/ (normalize_sw.py, g2p_sw.py) and latin.py (tagging of plain Latin words in
  * the sw pair). Tables are in the generated vtts_text_sw_tables.h; the English word list and the

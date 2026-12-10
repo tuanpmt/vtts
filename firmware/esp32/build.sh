@@ -27,7 +27,9 @@ shift 2
 [ -f main/lex_ja.bin ] || (cd ../.. && uv run python scripts/frontend/build_ja_blob.py --out firmware/esp32/main/lex_ja.bin)
 # Russian stress tables for ru-en models (RLEX, ~358 KB): built once from the ru tables
 [ -f main/lex_ru.bin ] || (cd ../.. && uv run python scripts/frontend/build_ru_blob.py --out firmware/esp32/main/lex_ru.bin)
-ACTIVATE="$HOME/.espressif/tools/activate_idf_v6.1.sh"
+# prefer v6.1.1 (needed by the ESP32-S31); IDF_ACTIVATE overrides
+ACTIVATE=${IDF_ACTIVATE:-$HOME/.espressif/tools/activate_idf_v6.1.1.sh}
+[ -f "$ACTIVATE" ] || ACTIVATE="$HOME/.espressif/tools/activate_idf_v6.1.sh"
 while IFS='=' read -r key value; do
     case "$key" in
         PATH) export PATH="$value:$PATH" ;;

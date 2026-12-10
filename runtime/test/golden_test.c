@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* golden_test.c -- compare the C runtime against PyTorch golden fixtures.
  * usage: golden_test MODEL.vtts GOLDEN.bin [min_corr]
  * Exit 0 only if every gate passes. Test code may use malloc. */

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_cli.c -- host tool: read phoneme ids (one utterance per line, space separated) from
  * stdin, write one 16-bit mono WAV per line to OUT_PREFIX<n>.wav.
  * usage: vtts_cli MODEL.vtts OUT_PREFIX [length_scale] */

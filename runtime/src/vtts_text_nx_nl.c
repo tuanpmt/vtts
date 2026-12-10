@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nx_nl.c -- Dutch device front-end (token set nl-en): the number words of
  * nl/normalize_nl.py and the spelling rules of nl/g2p_nl.py, step by step, with the valid_spelling
  * check of the tagger. Tables: vtts_text_nx_tables.h (generated). Only with VTTS_ENABLE_NL. */

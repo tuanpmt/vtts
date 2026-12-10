@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_el.c -- Greek front-end of the device (token set el-en). Mirrors
  * src/vtts/frontend/el/normalize_el.py (normalization, pass by pass) and el/g2p_el.py (letters,
  * digraphs, synizesis, stress). All tables are in the generated vtts_text_el_tables.h. */

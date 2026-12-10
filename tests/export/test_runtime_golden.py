@@ -100,6 +100,14 @@ def test_c_english_normalizer_parity():
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
 
 
+def test_c_sentence_splitter():
+    """vtts_text_split_next: sentence ends, per-mode dot rules, closing quotes, CJK and Indic terminators,
+    limits and UTF-8 cuts."""
+    subprocess.run(["make", "-s", "build/split_test"], cwd=RUNTIME, check=True)
+    r = subprocess.run([str(RUNTIME / "build" / "split_test")], check=False, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
+
+
 def test_c_bilingual_frontend_parity(tmp_path):
     """vtts_text_to_ids_ex (phoneme set v2) gives exactly text_to_ids(text, mode) for vi, en and
     auto mode, and survives the fuzz run in every mode."""
@@ -127,6 +135,13 @@ def _zh_blob(path):
     mod._check(blob)
     path.write_bytes(blob)
     return len(blob)
+
+
+def test_c_zlex_reader_alignment():
+    """The ZLEX reader gives the same answer for a blob at any byte offset (UBSan alignment checks)."""
+    subprocess.run(["make", "-s", "build/zlex_align_test"], cwd=RUNTIME, check=True)
+    r = subprocess.run([str(RUNTIME / "build" / "zlex_align_test")], check=False, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
 
 
 def test_c_mandarin_frontend_parity(tmp_path):

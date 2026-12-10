@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_resample.c -- streaming band-limited sample-rate conversion of int16 PCM (vtts_resample.h). */
 #include "vtts_resample.h"
 

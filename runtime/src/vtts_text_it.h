@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_it.h -- Italian device front-end (internal; token set it-en). Mirrors
  * src/vtts/frontend/it/ (normalize_it.py, g2p_it.py) and the Italian rules of latin.py and lang.py.
  * Compiled only with VTTS_ENABLE_IT (default 1); tables in the generated vtts_text_it_tables.h. */

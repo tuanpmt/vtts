@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* token_set_test.c -- the token_set dim of the model header (docs/model-format.md) and the text
  * modes each token set offers (vtts_text_lang_for). Blobs are built in memory: header and dims
  * only, no tensors. usage: token_set_test [--sw-off]  (--sw-off: built with VTTS_ENABLE_SW=0) */

@@ -1,5 +1,7 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* stream_test.c -- chunked synthesis must equal whole-utterance synthesis.
+ * The last streaming run of each case also sets a pass hook (vtts_set_pass_hook): it must run
+ * before the first PCM chunk and leave the output unchanged.
  * usage: stream_test MODEL.vtts GOLDEN.bin   (uses the ids of every golden case) */
 #include <math.h>
 #include <stdio.h>
@@ -10,8 +12,16 @@
 
 typedef struct { float *buf; long n, cap; } sink_t;
 
+static long s_hooks, s_hooks_first = -1; /* pass hook calls: all, and before the first PCM chunk */
+
+static void count_pass(void *ctx) {
+    (void)ctx;
+    s_hooks++;
+}
+
 static int collect(const float *pcm, long n, void *user) {
     sink_t *s = user;
+    if (s_hooks_first < 0) s_hooks_first = s_hooks;
     if (s->n + n > s->cap) return -1;
     memcpy(s->buf + s->n, pcm, sizeof(float) * (size_t)n);
     s->n += n;
@@ -52,6 +62,9 @@ int main(int argc, char **argv) {
             size_t ab = vtts_stream_arena_bytes(&m, n, chunks[k]);
             void *sa = malloc(ab);
             sink_t sink = {malloc(sizeof(float) * (size_t)S), 0, S};
+            s_hooks = 0;
+            s_hooks_first = -1;
+            if (k == 3) vtts_set_pass_hook(count_pass, NULL);
             long got = vtts_synthesize_stream_ex(&m, ids, n, 1.0f, firsts[k], chunks[k], collect, &sink, sa, ab);
             if (m.decoder != VTTS_DEC_VOCOS) {
                 int ok = got == VTTS_ERR_ARGS;
@@ -61,10 +74,13 @@ int main(int argc, char **argv) {
                 double md = 0;
                 for (long i = 0; i < sink.n && i < sr; i++) md = fmax(md, fabs(sink.buf[i] - ref[i]));
                 int ok = got == sr && sink.n == sr && md <= 1e-6 && (T < 200 || ab < whole_ab / 2);
-                printf("case %u chunk %d: samples %ld/%ld max|diff|=%.2e arena %zu vs whole %zu %s\n",
-                       c, chunks[k], sink.n, sr, md, ab, whole_ab, ok ? "PASS" : "FAIL");
+                if (k == 3) ok = ok && s_hooks_first > 0 && s_hooks > s_hooks_first;
+                printf("case %u chunk %d: samples %ld/%ld max|diff|=%.2e arena %zu vs whole %zu hooks %ld (%ld before "
+                       "the first chunk) %s\n",
+                       c, chunks[k], sink.n, sr, md, ab, whole_ab, s_hooks, s_hooks_first, ok ? "PASS" : "FAIL");
                 fails += !ok;
             }
+            vtts_set_pass_hook(NULL, NULL);
             free(sa); free(sink.buf);
         }
         free(wa); free(ref);

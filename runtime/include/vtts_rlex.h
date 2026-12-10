@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_rlex.h -- Russian stress tables (hand-written overrides, word forms, word endings) from an
  * RLEX blob.
  *

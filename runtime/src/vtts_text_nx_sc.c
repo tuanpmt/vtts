@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nx_sc.c -- Swedish (token set sv-en) and Norwegian (no-en) device front-ends: the
  * number words of sv/normalize_sv.py and no/normalize_no.py, the spelling rules of scand_g2p.py with
  * each language's Rules (sv/g2p_sv.py, no/g2p_no.py), step by step, and the valid_spelling checks

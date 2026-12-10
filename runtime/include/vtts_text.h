@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text.h -- on-device text front-end: UTF-8 text -> phoneme id chunks.
  *
  * vtts_text_to_ids: Vietnamese, phoneme set v1 (the released Vietnamese models).

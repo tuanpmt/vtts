@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_km.h -- Khmer pieces of the device front-end (internal; VTTS_ENABLE_KM). */
 #ifndef VTTS_TEXT_KM_H
 #define VTTS_TEXT_KM_H

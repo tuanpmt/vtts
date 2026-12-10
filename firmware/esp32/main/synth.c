@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* synth.c -- text (or token ids from a host front-end) -> PCM with the vtts runtime, and the
  * SAID / DUMPED / REPORT lines of the console protocol. */
 #include <math.h>

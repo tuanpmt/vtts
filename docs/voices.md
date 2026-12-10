@@ -9,31 +9,31 @@ Each voice comes as a quality model (M) and a lite model (S, about 1.5× faster,
 <!-- BEGIN:voices -->
 | Voice | Languages | Quality model (M) | Lite model (S) | Status |
 |---|---|---|---|---|
-| `nu-en` (female) | 🇬🇧 en | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.9.0, M and S updated in v0.10.1; all current files in v0.11.0 (Apache-2.0)** |
-| `nam-1` (male) | 🇻🇳 vi + 🇬🇧 en, code-switching | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.4.0; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-10` (female) | 🇻🇳 vi + 🇬🇧 en, code-switching | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.4.0, M updated in v0.9.1, S in v0.10.2; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-en` (Vietnamese + English, native English) | 🇻🇳 vi + 🇬🇧 en, code-switching | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.13.0 (Apache-2.0)** |
-| `nu-ko` (female) | 🇰🇷 ko + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.5.0, S updated in v0.10.3; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-zh` (female) | 🇨🇳 zh + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.5.0, M updated in v0.10.3; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-ja` (female) | 🇯🇵 ja + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.6.0, M updated in v0.10.4; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-pt` (female) | 🇧🇷 pt + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.7.0; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-id` (female) | 🇮🇩 id + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.8.0; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-hi` (female) | 🇮🇳 hi + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.8.0; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-es` (female) | 🇪🇸 es + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.8.0, M and S updated in v0.10.4; all current files in v0.11.0 (Apache-2.0)** |
-| `nu-th` (female) | 🇹🇭 th + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.10.0; all current files in v0.11.0 (Apache-2.0)** |
+| `nu-en` (female) | 🇬🇧 en | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.9.0, M and S updated in v0.10.1; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nam-1` (male) | 🇻🇳 vi + 🇬🇧 en, code-switching | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.4.0; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-10` (female) | 🇻🇳 vi + 🇬🇧 en, code-switching | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.4.0, M updated in v0.9.1, S in v0.10.2; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-en` (Vietnamese + English, native English) | 🇻🇳 vi + 🇬🇧 en, code-switching | M (1.83M params, 2.6 MB) | S (0.82M params, 1.2 MB) | **Released in v0.13.0; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-ko` (female) | 🇰🇷 ko + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.5.0, S updated in v0.10.3; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-zh` (female) | 🇨🇳 zh + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.5.0, M updated in v0.10.3; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-ja` (female) | 🇯🇵 ja + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.6.0, M updated in v0.10.4; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-pt` (female) | 🇧🇷 pt + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.7.0; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-id` (female) | 🇮🇩 id + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.8.0; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-hi` (female) | 🇮🇳 hi + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.8.0; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-es` (female) | 🇪🇸 es + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.8.0, M and S updated in v0.10.4; current files in v0.14.0 (CC BY-NC 4.0)** |
+| `nu-th` (female) | 🇹🇭 th + 🇬🇧 en, code-switching | M (1.84M params, 2.6 MB) | S (0.83M params, 1.2 MB) | **Released in v0.10.0; current files in v0.14.0 (CC BY-NC 4.0)** |
 | Dutch + English | 🇳🇱 nl + 🇬🇧 en, code-switching | M | S | Planned |
 | Swedish + English | 🇸🇪 sv + 🇬🇧 en, code-switching | M | S | Planned |
 | Norwegian + English | 🇳🇴 no + 🇬🇧 en, code-switching | M | S | Planned |
 <!-- END:voices -->
 
-Model files are attached to the GitHub release [v0.13.0](https://github.com/tuanpmt/vtts/releases/tag/v0.13.0) and mirrored on [Hugging Face](https://huggingface.co/tuanpm/vtts), one folder per voice (`en-nu-en/`, `vi-en-nam-1/`, `vi-en-nu-10/`, `vi-en-nu-en/`, `ko-en-nu-ko/`, `zh-en-nu-zh/`, `ja-en-nu-ja/`, `pt-en-nu-pt/`, `id-en-nu-id/`, `hi-en-nu-hi/`, `es-en-nu-es/`, `th-en-nu-th/`). **[v0.13.0](https://github.com/tuanpmt/vtts/releases/tag/v0.13.0) has the current M and S model of every voice in one release** (the 22 files of v0.11.0, same names and bytes, plus the two files of the vi-en `nu-en` added in v0.13.0), so one download is enough:
+Model files are attached to the GitHub release [v0.14.0](https://github.com/tuanpmt/vtts/releases/tag/v0.14.0) and mirrored on [Hugging Face](https://huggingface.co/tuanpm/vtts), one folder per voice (`en-nu-en/`, `vi-en-nam-1/`, `vi-en-nu-10/`, `vi-en-nu-en/`, `ko-en-nu-ko/`, `zh-en-nu-zh/`, `ja-en-nu-ja/`, `pt-en-nu-pt/`, `id-en-nu-id/`, `hi-en-nu-hi/`, `es-en-nu-es/`, `th-en-nu-th/`). **[v0.14.0](https://github.com/tuanpmt/vtts/releases/tag/v0.14.0) has the current M and S model of every voice in one release** (the 22 files of v0.11.0, same names and bytes, plus the two files of the vi-en `nu-en` added in v0.13.0), so one download is enough:
 
 ```bash
-gh release download v0.13.0 -R tuanpmt/vtts -p 'vtts-*' -D models          # every voice (24 files, about 46 MB)
-gh release download v0.13.0 -R tuanpmt/vtts -p 'vtts-jaen-*' -D models     # one voice
+gh release download v0.14.0 -R tuanpmt/vtts -p 'vtts-*' -D models          # every voice (24 files, about 46 MB)
+gh release download v0.14.0 -R tuanpmt/vtts -p 'vtts-jaen-*' -D models     # one voice
 ```
 
-| Voice | Files in v0.13.0 (lite S, quality M) | Same model as | Notes |
+| Voice | Files in v0.14.0 (lite S, quality M) | Same model as | Notes |
 |---|---|---|---|
 | `nu-en` | `vtts-en-nuen-{s,m}-v0.11.q8.vtts` | S and M of v0.10.1 | English only. Token set vi-en; the files record the text mode `en` (dim `text_mode`), so the firmware and `vtts_say` start in English; use only `lang en` |
 | `nam-1` | `vtts-vien-nam1-{s,m}-v0.11.q8.vtts` | S and M of v0.4.0 | Text modes `vi`, `en`, `auto` |
@@ -48,7 +48,7 @@ gh release download v0.13.0 -R tuanpmt/vtts -p 'vtts-jaen-*' -D models     # one
 | `nu-es` | `vtts-esen-nues-{s,m}-v0.11.q8.vtts` | S and M of v0.10.4 | Text mode `es`; no blob beyond the English lexicon |
 | `nu-th` | `vtts-then-nuth-{s,m}-v0.11.q8.vtts` | S and M of v0.10.0 | Text mode `th` (Thai script, English in Latin letters); no blob beyond the English lexicon (the Thai tables are compiled in) |
 
-The v0.11 files are byte-identical to the files of the release in the third column (same SHA256), only renamed; v0.11.0 has no new training, and v0.12.0 and v0.13.0 carry the same v0.11 files. The earlier releases (v0.1.0 to v0.10.4) and their model files were removed from GitHub Releases and Hugging Face; their git tags stay (for example [v0.10.4](https://github.com/tuanpmt/vtts/tree/v0.10.4)), and v0.11.0 is the only place to download models. Which model each update replaced and why: [CHANGELOG.md](../CHANGELOG.md).
+The v0.11 files are byte-identical to the files of the release in the third column (same SHA256), only renamed; v0.11.0 has no new training, and v0.12.0, v0.13.0 and v0.14.0 carry the same v0.11 files (v0.14.0 also the v0.13 `nu-en` vi-en files, under CC BY-NC 4.0). The earlier releases (v0.1.0 to v0.10.4) and their model files were removed from GitHub Releases and Hugging Face; their git tags stay (for example [v0.10.4](https://github.com/tuanpmt/vtts/tree/v0.10.4)), and v0.11.0 is the only place to download models. Which model each update replaced and why: [CHANGELOG.md](../CHANGELOG.md).
 
 `build.sh` builds and embeds the blobs a model needs. In the single-mode pairs (ko, zh, ja, pt, id, hi, es, th) English words and English sentences go through the English front-end. In the Latin-script pairs (pt, id, es) a whole English sentence is read in English, numbers included; otherwise digits are read in the main language.
 

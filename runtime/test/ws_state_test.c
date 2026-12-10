@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* ws_state_test.c -- the text front-end's ids must not depend on what the workspace held before.
  * usage: ws_state_test MODEL.vtts LEX.bin TEXTS.txt
  * For every text: ids from a zeroed workspace, from one filled with junk, and after each other text

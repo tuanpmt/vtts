@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* say_parity.c -- the firmware's text -> PCM path must equal the host render of the whole text.
  *
  * Reference ("host"): the text front-end's chunks, each through vtts_synthesize, joined with

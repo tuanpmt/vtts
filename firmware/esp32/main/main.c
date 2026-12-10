@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* main.c -- vtts firmware for ESP32-P4, ESP32-S3 and ESP32-S31 boards: type a sentence on the serial
  * console and the board speaks it. Everything runs on the chip: text -> token ids
  * (runtime/src/vtts_text.c) -> int8 student model (vtts runtime, SIMD kernels in runtime/ports/) ->

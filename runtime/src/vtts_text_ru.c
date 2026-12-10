@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ru.c -- Russian front-end of the device (token set ru-en): stress from the RLEX blob
  * (vtts_rlex.h), spelling, softness, vowel reduction and voicing rules (mirrors
  * src/vtts/frontend/ru/g2p_ru.py), and normalization (mirrors src/vtts/frontend/ru/normalize_ru.py).
@@ -205,11 +205,12 @@ static int is_unstressed(const uint32_t *w, int n) { return in_list(VTTS_RU_UNST
 /* stressed(): writes the word with '+' before the stressed vowel into o (n + 1 code points) */
 static int stressed(const vtts_rlex *lex, const uint32_t *w, int n, uint32_t *o) {
     int plus = -1, yo = -1;
+    const size_t bytes = sizeof *w * (size_t)(n > 0 ? n : 0); /* GCC 14 -Wstringop-overflow: n is never negative */
     for (int i = 0; i < n; i++) {
-        if (w[i] == '+') { memcpy(o, w, sizeof *w * (size_t)n); return n; }
+        if (w[i] == '+') { memcpy(o, w, bytes); return n; }
         if (w[i] == LET_YO) yo = i;
     }
-    memcpy(o, w, sizeof *w * (size_t)n);
+    memcpy(o, w, bytes);
     if (yo >= 0) {
         plus = yo;
     } else {

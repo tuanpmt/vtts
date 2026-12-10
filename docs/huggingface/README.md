@@ -1,5 +1,5 @@
 ---
-license: apache-2.0
+license: cc-by-nc-4.0
 language:
   - vi
   - ko
@@ -75,7 +75,7 @@ Each folder has a `SHA256SUMS` file. More pairs (French, German and others, each
 
 ## Models
 
-The recommended files are the `-v0.11.q8.vtts` files of release [v0.11.0](https://github.com/tuanpmt/vtts/releases/tag/v0.11.0) and the two `-v0.13.q8.vtts` files of the vi-en `nu-en`; release [v0.13.0](https://github.com/tuanpmt/vtts/releases/tag/v0.13.0) carries all of them. Each v0.11 file is byte-identical to the file of an earlier release (last column, same SHA256); v0.11.0 has no new training.
+The recommended files are the `-v0.11.q8.vtts` files of release [v0.11.0](https://github.com/tuanpmt/vtts/releases/tag/v0.11.0) and the two `-v0.13.q8.vtts` files of the vi-en `nu-en`; release [v0.14.0](https://github.com/tuanpmt/vtts/releases/tag/v0.14.0) carries all of them. Each v0.11 file is byte-identical to the file of an earlier release (last column, same SHA256); v0.11.0 has no new training.
 
 | File (folder) | Tier | Params | Size | ESP32-P4 RTF | ESP32-S3 RTF | Same bytes as |
 |---|---|---:|---:|---:|---:|---|
@@ -216,7 +216,7 @@ BOARD=esp32-p4-nano ./build.sh ../../../models/vi-en-nu-10/vtts-vien-nu10-s-v0.1
 
 Every other voice works the same way: download `<folder>/*v0.11*` and pass its `-s-v0.11.q8.vtts` and `-m-v0.11.q8.vtts` files (`build.sh` embeds the lexicons a model needs: the 1.9 MB English lexicon always, the 116 KB Mandarin reading table for zh-en, the 721 KB Japanese reading table for ja-en). The English-only `nu-en` files start in English.
 
-Type a sentence on the serial console (main language, English or mixed; English for `nu-en`) and the board speaks it; `model s` / `model m` switch between the two sizes and `lang vi|en|auto` sets the text mode of vi-en models (ko-en, zh-en, ja-en, pt-en, id-en, hi-en, es-en and th-en models have one mode each, `ko`, `zh`, `ja`, `pt`, `id`, `hi`, `es` and `th`, which also read English). The same files are attached to the GitHub release [v0.13.0](https://github.com/tuanpmt/vtts/releases/tag/v0.13.0) (`gh release download v0.13.0 -R tuanpmt/vtts -p 'vtts-*'`); the earlier releases (v0.1.0 to v0.10.4) and their files were removed, their git tags stay.
+Type a sentence on the serial console (main language, English or mixed; English for `nu-en`) and the board speaks it; `model s` / `model m` switch between the two sizes and `lang vi|en|auto` sets the text mode of vi-en models (ko-en, zh-en, ja-en, pt-en, id-en, hi-en, es-en and th-en models have one mode each, `ko`, `zh`, `ja`, `pt`, `id`, `hi`, `es` and `th`, which also read English). The same files are attached to the GitHub release [v0.14.0](https://github.com/tuanpmt/vtts/releases/tag/v0.14.0) (`gh release download v0.14.0 -R tuanpmt/vtts -p 'vtts-*'`); the earlier releases (v0.1.0 to v0.10.4) and their files were removed, their git tags stay.
 
 ## How the models are made
 
@@ -227,7 +227,8 @@ Type a sentence on the serial console (main language, English or mixed; English 
 
 ## License and limitations
 
-- **Apache-2.0** for these model files and for the vtts code.
+- **CC BY-NC 4.0** for these model files from v0.14.0 on ([LICENSE-MODELS.md](https://github.com/tuanpmt/vtts/blob/main/LICENSE-MODELS.md)) and PolyForm Noncommercial 1.0.0 for the vtts code: free for personal, research and educational use; credit "vtts by Tuan PM". Files downloaded under v0.13.0 or earlier keep Apache-2.0.
+- **Commercial use** (products, paid services, company operations) needs a commercial license: tuanpm@live.com.
 - Naturalness is below the teacher (about one UTMOS point), the usual gap for models this small. Brand names inside Vietnamese sentences and unusual names are the hardest cases.
 - English (`nu-en`): the v0.10.1 models (longer joint distillation stage) raise UTMOS from 2.9–3.1 to 3.6–3.7, about 0.6 below the reference voice; use them instead of the v0.9.0 files. All-capital words that are not in the lexicon ("NASA") are spelled. A short first sentence ("Hello!") is quiet. Use it in `lang en` only (the files start in English).
 - Korean + English: "Bluetooth" and "Google Meet" are read poorly (write 블루투스); numbers are always read in Korean, also inside English sentences.

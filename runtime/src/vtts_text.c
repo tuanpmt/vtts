@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text.c -- device front-end (see vtts_text.h). Mirrors src/vtts/frontend (Python). */
 #include "vtts_text.h"
 #include "vtts.h" /* vtts_token_set_t */
@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "vtts_text_tables.h"
+#include "vtts_text_dot.h"
 
 #define MAX_SYL 40
 #define WORD_CAP 64 /* letters per word */
@@ -16,6 +17,7 @@
 typedef struct {
     char code[WORD_CAP]; /* internal codes: a..z, 1=ă 2=â 3=ê 4=ô 5=ơ 6=ư 7=đ */
     int n, tone, valid, foreign;
+    uint64_t toned; /* bit i: letter i carries a tone mark (spelled by its base letter, like _spell) */
 } letters_t;
 
 static const vtts_letter *find_letter(uint32_t cp) {
@@ -121,6 +123,7 @@ static void to_letters(const uint32_t *cp, int n, letters_t *L) {
         if (t) {
             if (L->tone != 1) L->valid = 0;
             L->tone = t;
+            if (L->n) L->toned |= (uint64_t)1 << (L->n - 1);
             continue;
         }
         if (quality_mark(c)) {
@@ -146,6 +149,7 @@ static void to_letters(const uint32_t *cp, int n, letters_t *L) {
         if (tone != 1) {
             if (L->tone != 1) L->valid = 0;
             L->tone = tone;
+            if (L->n < WORD_CAP) L->toned |= (uint64_t)1 << L->n;
         }
         if (L->n < WORD_CAP) L->code[L->n++] = code;
     }
@@ -486,7 +490,107 @@ static void letters_to_utf8(const letters_t *L, char *out, size_t cap) {
     out[k] = 0;
 }
 
-/* one letter run: syllable, loanword or spelled letters */
+/* ---- approximate reading (normalize.approximate): Đắk -> đắc, Krông -> cờ rông ---- */
+
+#define APPROX_MAX 8 /* syllables of one approximated word (at most 3 with a 3-letter head) */
+
+typedef struct { char code[WORD_CAP]; int n, tone; } asyl_t;
+
+/* normalize.ONSET_SOUNDS (letter codes): the letter sound of a peeled onset, tone huyền */
+static const char *const ONSET_SOUND[][2] = {
+    {"ngh", "ng5"}, {"ng", "ng5"}, {"gh", "g5"}, {"ch", "ch5"}, {"tr", "tr5"}, {"th", "th5"}, {"ph", "ph5"},
+    {"kh", "kh5"}, {"nh", "nh5"}, {"b", "b5"}, {"c", "c5"}, {"k", "c5"}, {"q", "c5"}, {"d", "d5"},
+    {"7", "75"}, {"g", "g5"}, {"h", "h5"}, {"l", "l5"}, {"m", "m5"}, {"n", "n5"}, {"p", "p5"}, {"r", "r5"},
+    {"s", "s5"}, {"t", "t5"}, {"v", "v5"}, {"x", "x5"}, {"f", "ph5"}, {"w", "v5"}, {"z", "d5"}, {"j", "gi5"}};
+
+static const char *onset_sound(const char *b, int len) {
+    for (size_t k = 0; k < sizeof(ONSET_SOUND) / sizeof(ONSET_SOUND[0]); k++)
+        if ((int)strlen(ONSET_SOUND[k][0]) == len && memcmp(ONSET_SOUND[k][0], b, (size_t)len) == 0)
+            return ONSET_SOUND[k][1];
+    return NULL;
+}
+
+/* _approx_syllable: one syllable; a stop final takes sắc unless it has nặng */
+static int approx_syl(const char *b, int n, int tone, asyl_t *out) {
+    if (n <= 0 || n >= WORD_CAP) return 0;
+    letters_t L;
+    memset(&L, 0, sizeof L);
+    memcpy(L.code, b, (size_t)n);
+    L.n = n; L.tone = tone; L.valid = 1;
+    syl_t s;
+    if (!parse_syl(&L, &s)) return 0;
+    if (s.coda && (!strcmp(s.coda, "c") || !strcmp(s.coda, "ch") || !strcmp(s.coda, "p") || !strcmp(s.coda, "t")) &&
+        tone != 3 && tone != 6)
+        tone = 3;
+    memcpy(out->code, b, (size_t)n);
+    out->n = n;
+    out->tone = tone;
+    return 1;
+}
+
+/* _approx: syllables into out (at most cap), their count or 0 */
+static int approx_rec(const char *b, int n, int tone, asyl_t *out, int cap) {
+    if (cap <= 0) return 0;
+    if (approx_syl(b, n, tone, out)) return 1;
+    char m[WORD_CAP];
+    if (n > 1 && b[n - 1] == 'k') { /* final k -> c */
+        memcpy(m, b, (size_t)n);
+        m[n - 1] = 'c';
+        int got = approx_rec(m, n, tone, out, cap);
+        if (got) return got;
+    }
+    int mn = 0, changed = 0; /* _map_foreign: f -> ph, j -> gi, z -> d, w -> qu after k/c/q, else u */
+    for (int i = 0; i < n && mn + 2 < WORD_CAP; i++) {
+        char ch = b[i];
+        if (ch == 'f') { m[mn++] = 'p'; m[mn++] = 'h'; changed = 1; }
+        else if (ch == 'j') { m[mn++] = 'g'; m[mn++] = 'i'; changed = 1; }
+        else if (ch == 'z') { m[mn++] = 'd'; changed = 1; }
+        else if (ch == 'w' && i > 0) {
+            changed = 1;
+            if (b[i - 1] == 'k' || b[i - 1] == 'c' || b[i - 1] == 'q') { m[mn - 1] = 'q'; m[mn++] = 'u'; }
+            else m[mn++] = 'u';
+        } else m[mn++] = ch;
+    }
+    if (changed) {
+        int got = approx_rec(m, mn, tone, out, cap);
+        if (got) return got;
+    }
+    int v = 0;
+    while (v < n && !is_vowel(b[v])) v++;
+    if (v == n || v == 0 || v > 3) return 0; /* at most 3 consonants before the vowel */
+    if (!(v == 1 && b[0] == 'q') && onset_sound(b, v)) return 0; /* a valid onset: the rhyme fails */
+    int pre = 0;
+    for (int k = v < 3 ? v : 3; k >= 1 && !pre; k--)
+        if (!(k == 1 && b[0] == 'q') && onset_sound(b, k)) pre = k;
+    if (!pre) pre = 1; /* q */
+    const char *snd = onset_sound(b, pre);
+    if (!snd) snd = "c5";
+    int got = approx_rec(b + pre, n - pre, tone, out + 1, cap - 1);
+    if (!got) return 0;
+    out[0].n = (int)strlen(snd);
+    memcpy(out[0].code, snd, (size_t)out[0].n);
+    out[0].tone = 2;
+    return got + 1;
+}
+
+/* push the approximated reading of L (not a syllable); 0 if there is none */
+static int push_approx(ctx_t *c, const letters_t *L) {
+    if (!L->valid || L->foreign || L->n == 0) return 0;
+    asyl_t syl[APPROX_MAX];
+    int k = approx_rec(L->code, L->n, L->tone, syl, APPROX_MAX);
+    for (int i = 0; i < k; i++) {
+        letters_t S;
+        memset(&S, 0, sizeof S);
+        memcpy(S.code, syl[i].code, (size_t)syl[i].n);
+        S.n = syl[i].n; S.tone = syl[i].tone; S.valid = 1;
+        char w[WORD_CAP * 4 + 8];
+        letters_to_utf8(&S, w, sizeof w);
+        push_word(c, w);
+    }
+    return k > 0;
+}
+
+/* one letter run: syllable, loanword, approximated reading or spelled letters */
 static void push_letters(ctx_t *c, const uint32_t *cp, int n) {
     letters_t L;
     to_letters(cp, n, &L);
@@ -501,18 +605,21 @@ static void push_letters(ctx_t *c, const uint32_t *cp, int n) {
     if (!L.foreign && L.tone == 1)
         for (int k = 0; k < VTTS_N_LOANWORDS; k++)
             if (letters_equal_key(&L, VTTS_LOANWORDS[k][0])) { push_phrase(c, VTTS_LOANWORDS[k][1]); return; }
+    int acronym = n > 1; /* ASCII upper-case acronyms are spelled */
+    for (int i = 0; i < n && acronym; i++) acronym = cp[i] >= 'A' && cp[i] <= 'Z';
+    if (!acronym && push_approx(c, &L)) return;
     if (L.tone != 1) {
-        /* Python spells toned quality letters by their NFD base */
+        /* Python spells a toned quality letter by its NFD base (the letters without a tone keep
+         * their quality mark) */
         letters_t B = L;
         for (int i = 0; i < B.n; i++) {
             char *x = &B.code[i];
+            if (!((B.toned >> i) & 1)) continue;
             if (*x == '1' || *x == '2') *x = 'a';
             else if (*x == '3') *x = 'e';
             else if (*x == '4' || *x == '5') *x = 'o';
             else if (*x == '6') *x = 'u';
         }
-        /* only the letter that carried the tone loses its quality mark in Python; approximate
-         * by folding all quality letters when the word is toned */
         spell(c, &B);
         return;
     }
@@ -663,7 +770,7 @@ static void scan_vi(ctx_t *c, uint32_t *cpm, uint8_t *fl, int n) {
         else if (cpm[k] == 0x2013 || cpm[k] == 0x2014) cpm[k] = ',';
     }
     const uint32_t *cp = cpm;
-    int i = 0;
+    int i = 0, abbr_end = -1; /* abbr_end: where the last abbreviation ended */
     for (int q = 0; q < n; q++) {
         fl[q] = 0;
         int dl = digits_at(cp, n, q);
@@ -692,12 +799,16 @@ static void scan_vi(ctx_t *c, uint32_t *cpm, uint8_t *fl, int n) {
         if (!prev_is(cp, i, is_word_cp)) {
             int hit = 0;
             for (int k = 0; k < VTTS_N_ABBREVIATIONS && !hit; k++) {
-                const char *key = VTTS_ABBREVIATIONS[k][0];
-                size_t kl = strlen(key);
-                if (!match_ascii(cp, n, i, key)) continue;
-                if (key[kl - 1] != '.' && i + (int)kl < n && is_word_cp(cp[i + kl])) continue;
+                uint32_t key[48];
+                int kl = utf8_decode(VTTS_ABBREVIATIONS[k][0], key, 48); /* keys may have Đ */
+                if (kl == 0 || i + kl > n || cp[i] != key[0]) continue;
+                int q = 1;
+                while (q < kl && cp[i + q] == key[q]) q++;
+                if (q < kl) continue;
+                if (key[kl - 1] != '.' && i + kl < n && is_word_cp(cp[i + kl])) continue;
                 push_phrase(c, VTTS_ABBREVIATIONS[k][1]);
-                i += (int)kl;
+                i += kl;
+                abbr_end = i;
                 hit = 1;
             }
             if (hit) continue;
@@ -711,7 +822,10 @@ static void scan_vi(ctx_t *c, uint32_t *cpm, uint8_t *fl, int n) {
             i = j;
             continue;
         }
-        if (is_digit_cp(ch) || (ch == '-' && i + 1 < n && is_digit_cp(cp[i + 1]) && !prev_is(cp, i, is_word_or_dotcomma))) {
+        /* Python replaces an abbreviation with " reading ": a number right after it has a space before it */
+        const int after_abbr = i == abbr_end;
+        if (is_digit_cp(ch) ||
+            (ch == '-' && i + 1 < n && is_digit_cp(cp[i + 1]) && (after_abbr || !prev_is(cp, i, is_word_or_dotcomma)))) {
             int start = i, neg = ch == '-';
             int d0 = neg ? i + 1 : i;
             int dl = digits_at(cp, n, d0);
@@ -760,7 +874,7 @@ static void scan_vi(ctx_t *c, uint32_t *cpm, uint8_t *fl, int n) {
             int k = 0;
             for (int q = start; q < j && k < 127; q++) buf[k++] = (char)cp[q];
             buf[k] = 0;
-            int lookbehind_ok = !prev_is(cp, start, is_word_or_dotcomma);
+            int lookbehind_ok = (start == abbr_end) || !prev_is(cp, start, is_word_or_dotcomma);
             /* percent */
             int pj = j;
             if (pj < n && is_space_cp(cp[pj])) pj++;
@@ -932,10 +1046,17 @@ enum { TAG_NEUTRAL = -1, TAG_VI = 0, TAG_EN = 1, TAG_ZH = 2, TAG_KO = 3, TAG_HI 
        TAG_NX = 22, /* TAG_NX + VTTS_NX_* (nl sv no) */ TAG_DA = TAG_NX + 3, TAG_LO = TAG_DA + 1,
        TAG_KM = TAG_LO + 1, TAG_MY = TAG_KM + 1, TAG_LAST = TAG_MY + 1 }; /* indices into LANGS; TAG_ES + VTTS_LT_* */
 
+/* w[0..n) equals the UTF-8 key k (lower: ASCII letters of w lower-cased) */
 static int key_eq(const uint32_t *w, int n, const char *k, int lower) {
-    int i = 0;
-    for (; k[i]; i++) if (i >= n || (lower ? (w[i] | 32) : w[i]) != (unsigned char)k[i]) return 0;
-    return i == n;
+    uint32_t kc[64];
+    if (n > 64) return 0;
+    int m = utf8_decode(k, kc, 64);
+    if (m != n) return 0;
+    for (int i = 0; i < n; i++) {
+        uint32_t c = lower && ascii_alpha(w[i]) ? (w[i] | 32) : w[i];
+        if (c != kc[i]) return 0;
+    }
+    return 1;
 }
 
 /* word_lang(core, mode) */
@@ -2498,6 +2619,180 @@ static void v2_sentence(ctx_t *c, int s, int e, const vtts_text_opts *o) {
     pack_items(c);
 }
 
+/* ---- addresses in the v2 vi and auto modes (normalize.read_addresses) ----
+ * A URL, an e-mail or a bare domain of a Vietnamese sentence becomes words before tagging. The
+ * sentence cp[s, e) is rewritten into ws->run, then copied back in place (the text after it moves). */
+
+static int ascii_alnum(uint32_t c) { return (c >= '0' && c <= '9') || ascii_alpha(c); }
+static int in_set(uint32_t c, const char *set) { return c < 0x80 && c && strchr(set, (int)c) != NULL; }
+static int email_local(uint32_t c) { return is_word_cp(c) || in_set(c, ".+-"); }
+static int email_dom(uint32_t c) { return is_word_cp(c) || c == '-'; }
+static int dom_char(uint32_t c) { return ascii_alnum(c) || c == '-'; }
+
+/* (?<![\w<set>]) at p of the sentence starting at s */
+static int addr_lb(const uint32_t *cp, int s, int p, const char *set) {
+    return p > s && (is_word_cp(cp[p - 1]) || in_set(cp[p - 1], set));
+}
+
+/* end of an e-mail at p, or 0 (the e-mail pattern of normalize(): [\w.+-]+@[\w-]+(\.[\w-]+)+) */
+static int addr_email(const uint32_t *cp, int e, int p) {
+    if (!email_local(cp[p])) return 0;
+    int q = p;
+    while (q < e && email_local(cp[q])) q++;
+    if (q >= e || cp[q] != '@') return 0;
+    int r = q + 1;
+    while (r < e && email_dom(cp[r])) r++;
+    if (r == q + 1) return 0;
+    int groups = 0;
+    while (r + 1 < e && cp[r] == '.' && email_dom(cp[r + 1])) {
+        r++;
+        while (r < e && email_dom(cp[r])) r++;
+        groups++;
+    }
+    return groups ? r : 0;
+}
+
+/* end of a URL at p, or 0 */
+static int addr_url(const uint32_t *cp, int e, int p) {
+    int q;
+    if (match_ascii(cp, e, p, "https://")) q = p + 8;
+    else if (match_ascii(cp, e, p, "http://")) q = p + 7;
+    else if (match_ascii(cp, e, p, "www.")) q = p + 4;
+    else return 0;
+    if (q >= e || is_space_cp(cp[q])) return 0;
+    while (q < e && !is_space_cp(cp[q])) q++;
+    return q;
+}
+
+/* end of a bare domain (with its /path) at p, or 0 */
+static int addr_domain(const uint32_t *cp, int s, int e, int p) {
+    if (addr_lb(cp, s, p, ".@/-") || !ascii_alnum(cp[p])) return 0;
+    int best = 0, seg = 1, a = p;
+    for (;;) {
+        int b = a;
+        while (b < e && dom_char(cp[b])) b++;
+        if (b == a || !ascii_alnum(cp[a]) || !ascii_alnum(cp[b - 1])) break; /* not a label */
+        if (seg >= 2 && !(b < e && (is_word_cp(cp[b]) || cp[b] == '-')))
+            for (int t = 0; t < VTTS_N_ADDRESS_TLDS; t++)
+                if (key_eq(cp + a, b - a, VTTS_ADDRESS_TLDS[t], 0)) { best = b; break; }
+        if (b >= e || cp[b] != '.') break;
+        a = b + 1;
+        seg++;
+    }
+    if (!best) return 0;
+    if (best < e && cp[best] == '/')
+        while (best < e && !is_space_cp(cp[best])) best++;
+    return best;
+}
+
+typedef struct { uint32_t *o; int n, cap; } addr_out_t;
+
+static void ao_cp(addr_out_t *b, uint32_t c) { if (b->n < b->cap) b->o[b->n++] = c; }
+
+/* a space-separated word (no space before the first one) */
+static void ao_word(addr_out_t *b, const char *s, int *first) {
+    uint32_t t[64];
+    int m = utf8_decode(s, t, 64);
+    if (!*first) ao_cp(b, ' ');
+    *first = 0;
+    for (int i = 0; i < m; i++) ao_cp(b, t[i]);
+}
+
+static int addr_trail(uint32_t c) {
+    uint32_t t[32];
+    int m = utf8_decode(VTTS_ADDRESS_TRAIL, t, 32);
+    for (int i = 0; i < m; i++) if (t[i] == c) return 1;
+    return 0;
+}
+
+/* _read_address_v2 of the match cp[p, q) into b */
+static void addr_read(addr_out_t *b, const uint32_t *cp, int p, int q) {
+    int z = q;
+    while (z > p && addr_trail(cp[z - 1])) z--;
+    int a = p, first = 1;
+    if (match_ascii(cp, z, a, "https://")) a += 8;
+    else if (match_ascii(cp, z, a, "http://")) a += 7;
+    int y = a;
+    while (y < z && cp[y] != '?' && cp[y] != '#') y++; /* the query string is dropped */
+    while (y > a && cp[y - 1] == '/') y--;
+    ao_cp(b, ' ');
+    for (int i = a; i < y;) {
+        if (is_letter_cp(cp[i])) { /* a letter piece (_address_piece) */
+            int j = i, ascii = 1, vowel = 0;
+            for (; j < y && is_letter_cp(cp[j]); j++) {
+                ascii &= cp[j] < 0x80;
+                vowel |= cp[j] < 0x80 && strchr("aeiouy", (int)(cp[j] | 32)) != NULL;
+            }
+            if (!first) ao_cp(b, ' ');
+            first = 0;
+            if (!ascii || vowel) { /* Vietnamese letters as written; ASCII lower-cased (syllable or English) */
+                for (int k = i; k < j; k++) ao_cp(b, ascii ? (cp[k] | 32) : cp[k]);
+            } else { /* no vowel: the Vietnamese letter names */
+                int f2 = 1;
+                for (int k = i; k < j; k++) {
+                    char key[2] = {(char)(cp[k] | 32), 0};
+                    for (int t = 0; t < VTTS_N_LETTER_NAMES; t++)
+                        if (strcmp(VTTS_LETTER_NAMES[t][0], key) == 0) { ao_word(b, VTTS_LETTER_NAMES[t][1], &f2); break; }
+                }
+            }
+            i = j;
+        } else if (is_digit_cp(cp[i])) { /* digits one by one */
+            if (!first) ao_cp(b, ' ');
+            int f2 = 1;
+            first = 0;
+            while (i < y && is_digit_cp(cp[i])) ao_word(b, DIGITS[cp[i++] - '0'], &f2);
+        } else { /* a spoken separator, or dropped */
+            for (int t = 0; t < VTTS_N_ADDRESS_SEPARATORS; t++)
+                if (cp[i] == (unsigned char)VTTS_ADDRESS_SEPARATORS[t][0][0]) {
+                    ao_word(b, VTTS_ADDRESS_SEPARATORS[t][1], &first);
+                    break;
+                }
+            i++;
+        }
+    }
+    for (int k = z; k < q; k++) ao_cp(b, cp[k]); /* trailing marks stay on the last word */
+    ao_cp(b, ' ');
+}
+
+/* read_addresses on the sentence cp[s, e) of ws, in place (the text after it moves; what does not
+ * fit in VTTS_TEXT_MAX_CP is dropped); returns the sentence's new end */
+static int v2_addresses(vtts_text_ws *ws, int s, int e) {
+    uint32_t *cp = ws->cp;
+    addr_out_t b = {ws->run, 0, VTTS_TEXT_MAX_CP};
+    int any = 0;
+    for (int p = s; p < e;) {
+        int q = addr_email(cp, e, p);
+        if (!q) q = addr_url(cp, e, p);
+        if (!q) q = addr_domain(cp, s, e, p);
+        if (q) { addr_read(&b, cp, p, q); p = q; any = 1; continue; }
+        ao_cp(&b, cp[p++]);
+    }
+    if (!any) return e;
+    int len = b.n, tail = ws->n_cp - e;
+    if (s + len > VTTS_TEXT_MAX_CP) len = VTTS_TEXT_MAX_CP - s;
+    if (s + len + tail > VTTS_TEXT_MAX_CP) tail = VTTS_TEXT_MAX_CP - s - len;
+    memmove(cp + s + len, cp + e, (size_t)tail * sizeof *cp);
+    memcpy(cp + s, ws->run, (size_t)len * sizeof *cp);
+    ws->n_cp = s + len + tail;
+    return s + len;
+}
+
+/* lang.sentence_lang(sentence, "auto") == "vi" for cp[s, e) */
+static int auto_is_vi(const uint32_t *cp, int s, int e) {
+    int words = 0, vi = 0;
+    for (int i = s; i < e;) {
+        while (i < e && is_space_cp(cp[i])) i++;
+        int j = i;
+        while (j < e && !is_space_cp(cp[j])) j++;
+        int a = i, z = j;
+        while (a < z && is_edge(cp[a])) a++;
+        while (z > a && is_edge(cp[z - 1])) z--;
+        if (z > a && any_alpha(cp + a, z - a)) { words++; vi += has_vi_letters(cp + a, z - a); }
+        i = j;
+    }
+    return !words || (double)vi / words >= 0.2;
+}
+
 /* lang.py SENTENCE_END: split at whitespace after . ! ? ; (not after a dot that follows a Thai
  * letter) and, in the zh, ko, hi, ja, es, id, pt and th modes, right after 。！？；।॥ (the vi-en modes
  * keep their earlier behaviour) */
@@ -2549,6 +2844,19 @@ static int dot_continues(int lang, const uint32_t *cp, int a, int z, int i) {
     return 0;
 }
 
+int vtts_text_dot_continues(int lang, const uint32_t *cp, int n, int i) {
+    if (i < 1 || i >= n || cp[i - 1] != '.' || !is_space_cp(cp[i])) return 0;
+    if (!lang_enabled((vtts_lang)lang)) lang = VTTS_LANG_VI; /* the mode is not compiled in */
+#if VTTS_ENABLE_NX
+    if (nx_of(lang) >= 0) /* vtts_nx_next_sentence: no split after a Thai letter, keeps_dot */
+        return (i >= 2 && is_thai_cp(cp[i - 2])) || vtts_nx_keeps_dot(nx_of(lang), cp, n, i - 1);
+#endif
+#if VTTS_ENABLE_DE
+    if (lang == VTTS_LANG_DE) return vtts_de_keeps_dot(cp, n, i);
+#endif
+    return dot_continues(lang, cp, 0, n, i);
+}
+
 static int cjk_end(uint32_t c) {
     return c == 0x3002 || c == 0xFF01 || c == 0xFF1F || c == 0xFF1B || c == 0x0964 || c == 0x0965 ||
            c == 0x17D4 || c == 0x17D5 || c == 0x104B; /* Khmer ។ ៕, Burmese ။ */
@@ -2589,6 +2897,8 @@ int vtts_text_to_ids_ex(const char *utf8, vtts_text_ws *ws, const vtts_text_opts
     while (a < z && is_space_cp(ws->cp[a])) a++; /* text.strip() */
     while (z > a && is_space_cp(ws->cp[z - 1])) z--;
     int s = a;
+    /* text.text_to_tokens: the URLs, e-mails and domains of a Vietnamese sentence become words */
+    const int addr = o->lang == VTTS_LANG_VI || o->lang == VTTS_LANG_AUTO;
     for (int i = a; i < z && !c->stop; i++) {
         uint32_t pc = i > s ? ws->cp[i - 1] : 0;
         int thai_dot = pc == '.' && dot_continues(o->lang, ws->cp, a, z, i);
@@ -2596,13 +2906,22 @@ int vtts_text_to_ids_ex(const char *utf8, vtts_text_ws *ws, const vtts_text_opts
         if ((is_space_cp(ws->cp[i]) && (pc == '.' || pc == '!' || pc == '?' || pc == ';' || pc == 0x061F ||
                                         pc == 0x061B || pc == 0x06D4) && !thai_dot) ||
             (cjk && cjk_end(pc))) {
+            if (addr && (o->lang == VTTS_LANG_VI || auto_is_vi(ws->cp, s, i))) {
+                int e2 = v2_addresses(ws, s, i);
+                z += e2 - i;
+                if (z > ws->n_cp) z = ws->n_cp;
+                i = e2;
+            }
             v2_sentence(c, s, i, o);
             while (i < z && is_space_cp(ws->cp[i])) i++;
             s = i;
             i--;
         }
     }
-    if (s < z && !c->stop) v2_sentence(c, s, z, o);
+    if (s < z && !c->stop) {
+        if (addr && (o->lang == VTTS_LANG_VI || auto_is_vi(ws->cp, s, z))) z = v2_addresses(ws, s, z);
+        v2_sentence(c, s, z, o);
+    }
     return c->chunks;
 }
 

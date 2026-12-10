@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_fi.c -- Finnish front-end of the device (token set fi-en). Mirrors
  * src/vtts/frontend/fi/normalize_fi.py (normalization, pass by pass, with the helpers of
  * latin_norm.py), fi/g2p_fi.py (spelling, length, stress) and the fi rules of latin.py. All tables

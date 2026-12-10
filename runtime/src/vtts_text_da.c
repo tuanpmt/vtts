@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_da.c -- Danish front-end of the device (token set da-en): tagging of plain Latin words
  * (latin.py with the Danish word lists and spelling check), normalization pass by pass
  * (da/normalize_da.py and latin_norm.py) and word readings (da/g2p_da.py: the NST lexicon of the
@@ -1557,7 +1557,7 @@ int vtts_da_word_lang(const uint32_t *w, int n) {
             all_caps &= caps;
             if (all_valid) {
                 char part[VTTS_DA_MAXW + 1];
-                if (len > VTTS_DA_MAXW) all_valid = 0;
+                if (len <= 0 || len > VTTS_DA_MAXW) all_valid = 0;
                 else {
                     for (int k = 0; k < len; k++) part[k] = (char)(w[a + k] | 32);
                     part[len] = 0;

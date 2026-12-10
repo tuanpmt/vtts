@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* speaker.c -- playback: gain with a soft limiter, the stream buffer between synthesis and the
  * speaker task, the prebuffer / chunk size derived from the measured RTF, and a streaming resampler
  * (runtime/src/vtts_resample.c) for boards whose speaker cannot run at the model rate (e.g. an I2S

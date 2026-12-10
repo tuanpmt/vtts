@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_ar.h -- Arabic pieces of the device front-end (internal). Compiled only when
  * VTTS_ENABLE_AR is 1 (vtts_langs.h; the default for host builds). */
 #ifndef VTTS_TEXT_AR_H

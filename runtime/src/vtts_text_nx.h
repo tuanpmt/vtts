@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nx.h -- Dutch, Swedish and Norwegian front-ends of the device (internal): token sets
  * nl-en, sv-en and no-en. Mirrors src/vtts/frontend/scan_norm.py (the shared scanner normalizer and
  * sentence split), latin.py (tagging), nl/ (g2p_nl.py), scand_g2p.py with sv/ and no/. All tables are
@@ -35,5 +35,9 @@ int vtts_nx_word_ids(int lang, const uint32_t *w, int n, void *scratch, uint8_t 
  * next sentence [*s, *e) and returns 1, or returns 0 when there is none left. */
 typedef struct { int start, i, end, init; } vtts_nx_split;
 int vtts_nx_next_sentence(int lang, const uint32_t *t, int z, vtts_nx_split *st, int *s, int *e);
+
+/* 1 when scan_norm.split_sentences keeps the dot at t[i] inside the sentence (an abbreviation, an
+ * initial or a Norwegian ordinal); t[0..z) is the text around it. Used by vtts_text_split_next. */
+int vtts_nx_keeps_dot(int lang, const uint32_t *t, int z, int i);
 
 #endif

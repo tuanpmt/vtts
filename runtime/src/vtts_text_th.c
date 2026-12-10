@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_th.c -- Thai front-end of the device (token set th-en): word segmentation over the
  * word list, syllables by the lowest-cost split over the spelling patterns, consonant classes and
  * tones (mirrors src/vtts/frontend/th/g2p_th.py), and normalization (mirrors

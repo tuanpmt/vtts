@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_en.c -- English word -> token ids (set v2), mirroring src/vtts/frontend/en/g2p_en.py:
  * lexicon, hyphen split, CamelCase split, short acronyms spelled, lexicon or two-part compound,
  * inflections (-'s -s -es -ed -ing -er -ly) on a known base, learned letter-to-sound. */

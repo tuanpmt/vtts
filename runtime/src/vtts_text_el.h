@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_el.h -- Greek front-end of the device (internal), token set el-en. Mirrors
  * src/vtts/frontend/el/ (normalize_el.py, g2p_el.py) and the el rules of lang.py. All tables are in
  * the generated vtts_text_el_tables.h; no blob is needed. Compiled only when VTTS_ENABLE_EL is not 0

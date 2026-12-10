@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_zlex.h -- Mandarin reading tables (per-character defaults, polyphone phrases) from a ZLEX blob.
  *
  * The blob is built by scripts/frontend/build_zh_blob.py (format in its docstring) from the tables

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_nx_int.h -- internals shared by vtts_text_nx.c (scanner normalizer, sentence split,
  * tagging) and the language files vtts_text_nx_nl.c (Dutch) and vtts_text_nx_sc.c (Swedish and
  * Norwegian). */

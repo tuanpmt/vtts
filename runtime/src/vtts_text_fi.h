@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_fi.h -- Finnish front-end of the device (internal), token set fi-en. Mirrors
  * src/vtts/frontend/fi/ (normalize_fi.py, g2p_fi.py) and the fi rules of latin.py and lang.py. All
  * tables are in the generated vtts_text_fi_tables.h; no blob is needed. Compiled only when

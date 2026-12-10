@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_lex.c -- VLEX reader: front-coded CMUdict blocks and the pruned letter-to-sound table. */
 #include "vtts_lex.h"
 

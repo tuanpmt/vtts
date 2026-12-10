@@ -64,3 +64,43 @@ def test_tone_placement_is_canonical():
     assert normalize("hoà bình") == normalize("hòa bình")
     assert normalize("thuỷ") == normalize("thủy")
     assert normalize("khoẻ") == normalize("khỏe")
+
+
+# Words that are not syllables: a Vietnamese-ized reading before spelling (normalize.approximate)
+APPROX = [
+    ("Đắk Lắk", "đắc lắc"),
+    ("Đăk Nông", "đắc nông"),  # a stop final takes sắc
+    ("Krông Búk", "cờ rông búc"),
+    ("Krông Pắc", "cờ rông pắc"),
+    ("Prông", "pờ rông"),
+    ("Xtiêng", "xờ tiêng"),
+    ("Mnông", "mờ nông"),
+    ("Bru", "bờ ru"),
+    ("Mát-xcơ-va", "mát xờ cơ va"),
+    ("Jrai", "giờ rai"),
+    ("Kwang", "quang"),
+    ("clip", "cờ líp"),
+    ("ĐẮK LẮK", "đắc lắc"),  # upper case with Vietnamese letters is a word
+    # ASCII acronyms and words without a usable reading are still spelled
+    ("KPI", "ca pê i"),
+    ("USB", "u ét bê"),
+    ("VTV", "vê tê vê"),
+    ("smart", "ét em mờ a e rờ tê"),
+    ("Đắkk", "đê a ca ca"),
+    ("Strông", "sờ trông"),
+    ("Mnkrông", "em mờ en nờ ca e rờ ô en nờ giê"),  # more than 3 consonants before the vowel
+]
+
+
+@pytest.mark.parametrize("text,expected", APPROX, ids=[c[0] for c in APPROX])
+def test_approximate_before_spelling(text, expected):
+    assert normalize(text) == expected
+
+
+def test_approximated_words_are_syllables_and_not_reported_as_spelled():
+    from vtts.frontend.normalize import spelled_words
+    from vtts.frontend.syllable import parse_syllable
+
+    text = "Đắk Lắk Krông Búk Xtiêng Mnông Bru Mát-xcơ-va Jrai Prông"
+    assert spelled_words(text) == []
+    assert all(parse_syllable(w) is not None for w in normalize(text).split())

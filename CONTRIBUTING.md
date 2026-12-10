@@ -41,7 +41,7 @@ A new chip family also needs SIMD kernels in `runtime/ports/` that pass `selftes
 
 ## Privacy and secrets
 
-This is a public repository. Before you push, make sure nothing private is committed:
+This repository is public. Before you push, make sure nothing private is committed:
 
 - no API keys, tokens or service URLs (keep them in a local env file outside the repository; the VoxCPM2 client reads `~/.config/vtts/voxcpm.env`);
 - no internal hostnames, IP addresses, user names or absolute local paths (home or root directories on your machine or a server); write paths relative to the repository;
@@ -55,7 +55,9 @@ git grep -nE "[1]92\.168\.|[r]oot@|[/]Users[/]|[/]home[/]|[/]root[/]|[h]f_[A-Za-
 
 ## License
 
-By contributing you agree that your contributions are licensed under the Apache License 2.0 (see [LICENSE](LICENSE)). Model files are licensed separately; see the README.
+vtts is source-available under the PolyForm Noncommercial License 1.0.0 (code, [LICENSE](LICENSE)) and CC BY-NC 4.0 (model files, [LICENSE-MODELS.md](LICENSE-MODELS.md)), and the maintainer also sells commercial licenses. So that this stays possible, every contribution needs the contributor license agreement below; a pull request that says "I agree to the CLA in CONTRIBUTING.md" (or a commit with a `Signed-off-by:` line) counts as agreement.
+
+**Contributor license agreement.** You confirm that you wrote the contribution or have the right to submit it, and you grant Tuan PM (the maintainer) and anyone the maintainer licenses vtts to a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, copy, modify, distribute and sublicense your contribution under any terms, including the noncommercial license of this repository and commercial licenses. You keep the copyright in your contribution.
 
 ## README and website
 

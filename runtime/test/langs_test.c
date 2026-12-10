@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* langs_test.c -- the per-language build switches (vtts_langs.h). Built several times by `make
  * langs_test`: with every optional language off, and with each one alone. A language that is
  * compiled in offers its mode and reads a sentence; one that is not offers no mode and

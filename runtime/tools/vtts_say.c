@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_say.c -- host tool: text -> token ids -> WAV, with the front-end chosen from the model's
  * token set the way the firmware does (vtts_token_set, vtts_text_model_lang / vtts_text_lang_for).
  * usage: vtts_say MODEL.vtts OUT.wav [--lex VLEX] [--zh ZLEX] [--ja JLEX] [--ru RLEX] [--lang MODE] [--speed X] TEXT

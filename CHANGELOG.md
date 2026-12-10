@@ -1,8 +1,29 @@
 # Changelog
 
-All notable changes to this project are documented here. Model files are attached to the GitHub release [v0.13.0](https://github.com/tuanpmt/vtts/releases/tag/v0.13.0), which has the current M and S of every voice (the 22 files of v0.11.0, also carried by v0.12.0, plus the vi-en `nu-en` of v0.13.0), and mirrored on [Hugging Face](https://huggingface.co/tuanpm/vtts). The releases before v0.11.0 and their model files were removed after v0.11.0; the entries below keep their notes, and their git tags stay (`https://github.com/tuanpmt/vtts/tree/v0.x.y`). File names in those entries refer to files that are no longer published; use the `-v0.11.q8.vtts` file of the same voice (table under v0.11.0).
+All notable changes to this project are documented here. Model files are attached to the GitHub release [v0.14.0](https://github.com/tuanpmt/vtts/releases/tag/v0.14.0), which has the current M and S of every voice (the 22 files of v0.11.0, also carried by v0.12.0, plus the vi-en `nu-en` of v0.13.0), and mirrored on [Hugging Face](https://huggingface.co/tuanpm/vtts). The releases before v0.11.0 and their model files were removed after v0.11.0; the entries below keep their notes, and their git tags stay (`https://github.com/tuanpmt/vtts/tree/v0.x.y`). File names in those entries refer to files that are no longer published; use the `-v0.11.q8.vtts` file of the same voice (table under v0.11.0).
 
-## Unreleased
+## v0.14.0 (2026-12-10) — noncommercial license, Vietnamese reading of links and abbreviations, runtime APIs for long text
+
+### License
+- From this version the code is under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE)) and the model files and audio samples under **CC BY-NC 4.0** ([LICENSE-MODELS.md](LICENSE-MODELS.md)). Personal, research and educational use stays free; commercial use needs a license (tuanpm@live.com). v0.13.0 and earlier stay under Apache-2.0. Contributions are accepted under a CLA ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- README lists projects that ship vtts ("Used in").
+
+### Vietnamese reading (front-end, Python and device C)
+- **URLs, e-mails and domains** in the bilingual `vi` and `auto` modes are read as words instead of letter by letter: the scheme and query string are dropped, separators are spoken in Vietnamese (chấm, gạch chéo, a còng, gạch ngang, gạch dưới), syllables are read in Vietnamese, pieces without a vowel are spelled (`www`, `vn`), other pieces are read in English (`google`, `github`), digits one by one. Bare domains (`vnexpress.net`, `chinhphu.vn`) are detected with a fixed TLD list.
+- **About 110 Vietnamese abbreviations** read as the full phrase (`UBND`, `HĐND`, `ĐHQG`, `THPT`, `NĐ-CP`, `GD&ĐT`, `BHXH`, `BHYT`, `CCCD`, `CMND`, `CSGT`, `ĐBQH`, `LHQ`, `TGDĐ`, `GS.TS` …); letter acronyms (`VTV`, `FPT`, `USB`) are still spelled.
+- **Words that are not syllables** (ethnic-minority place names, old transliterations) get a Vietnamese-ized reading before spelling: `Đắk Lắk` → đắc lắc, `Krông Búk` → cờ rông búc, `Xtiêng` → xờ tiêng, `Mát-xcơ-va` → mát xờ cơ va. ASCII acronyms are still spelled. This also changes a few phoneme set v1 readings (`Pro` → pờ ro).
+- The device front-end gives the same ids (parity fixtures extended); its spelling of a toned word now matches Python (only the toned letter loses its quality mark).
+- Rules: [docs/frontend/pronunciation-rules.md](docs/frontend/pronunciation-rules.md#words-that-are-not-syllables).
+
+### Runtime
+- `vtts_set_pass_hook`: an optional hook run before every parallel pass of the synthesizer, to pause or yield within a chunk; output unchanged (`stream_test` checks it).
+- FreeRTOS scheduler: `vtts_par_set_cores` and `vtts_par_cfg` (`ports/freertos/vtts_par_freertos.h`) select one core with no worker task, or a worker with the application's priority, core and stack placement (PSRAM with ESP-IDF 5.1+). Without a call the behaviour is unchanged.
+- `vtts_text_split_next` (`include/vtts_text_split.h`): sentence splitter for long text, so a page or a book is read one bounded chunk at a time. It takes the text mode (`VTTS_LANG_*`) and applies the front-end's rule for a dot before white space in that mode (Thai, Khmer and Lao abbreviations, lower-case Cyrillic after a dot, Turkish ordinals, fi/el/da, the de and nl/sv/no ordinals and abbreviations); besides . ! ? and the ellipsis it ends sentences at the Arabic ؟ ؛ ۔ and, with no space needed, at 。！？；, the Devanagari । ॥, the Khmer ។ ៕ and the Burmese ။. Tested by `split_test` (`make test`).
+- ESP-IDF component `runtime/esp-idf/vtts` for other projects: target ports, `WHOLE_ARCHIVE`, Kconfig for the optional languages, the two-core scheduler, the resampler, the text front-end's `.bss` in PSRAM (off by default) and `-Os` for the text front-end. It compiles the sentence splitter `vtts_text_split.c` when the runtime has it.
+
+### Fixes
+- Host tests build with GCC 14 (`-Werror=stringop-overflow` false positives in the lt, pl, ru and da front-ends); a test checks that the ZLEX reader accepts a blob at any byte offset.
+- `firmware/esp32/build.sh` prefers ESP-IDF v6.1.1, which the ESP32-S31 needs.
 
 ### In progress
 - The other pairs: one designed VoxCPM2 voice per language, then data, teachers and students.

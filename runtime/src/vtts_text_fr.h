@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_fr.h -- French (fr-en) language module of the device front-end (internal). Mirrors
  * src/vtts/frontend/fr/ (normalize_fr.py with liaison, g2p_fr.py) and the fr rules of lang.py and
  * latin.py. All tables are in the generated vtts_text_fr_tables.h; no blob is needed.

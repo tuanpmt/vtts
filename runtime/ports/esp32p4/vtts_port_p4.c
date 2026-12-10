@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_port_p4.c -- ESP32-P4 and ESP32-S31 PIE SIMD kernels for the vtts runtime (overrides the weak
  * C ones). Both chips have the same 128-bit PIE vector unit; the firmware builds this file for either.
  *

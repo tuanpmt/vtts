@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* speaker_i2s_dac.c -- a plain I2S DAC with its own amplifier (e.g. PCM5101): no control bus,
  * volume as a digital scale. The DAC runs at BSP_DAC_UPSAMPLE times the requested rate and the
  * samples are interpolated linearly (2x gives 44.1 kHz for the models' 22.05 kHz).

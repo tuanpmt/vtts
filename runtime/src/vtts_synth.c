@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_synth.c -- fp32 reference graph for the student (mirrors src/vtts/student/model.py).
  *
  * All buffers come from a bump arena. Every stage can run in "dry" mode, where it
@@ -78,7 +78,22 @@ static const float *W(const vtts_model *m, const char *fmt, ...) {
 /* Parallel work other than the int8 layers: runs on one core while output staging is on (the
  * ESP32-S3 setting below), since those passes too store their results to PSRAM from both cores. */
 static float *s_stage;
+
+/* Optional pass hook (vtts_set_pass_hook): run on the synthesizing task before every parallel pass */
+static vtts_pass_hook s_hook;
+static void *s_hook_ctx;
+
+void vtts_set_pass_hook(vtts_pass_hook fn, void *ctx) {
+    s_hook = fn;
+    s_hook_ctx = fn ? ctx : NULL;
+}
+
+static inline void pass_hook(void) {
+    if (s_hook) s_hook(s_hook_ctx);
+}
+
 static void par_light(vtts_par_fn fn, int n, void *ctx) {
+    pass_hook();
     if (s_stage) fn(0, n, ctx);
     else vtts_par_run(fn, n, ctx);
 }
@@ -356,6 +371,7 @@ void vtts_set_out_stage(void *p, size_t n) {
 static void lconv_par(const qjob_t *j, int co) {
     int nf = s_stage_n ? (int)(s_stage_n / (size_t)co) : 0; /* frames per staged block */
     if (nf < 1 || (j->out_tm && j->ldy != co)) {
+        pass_hook();
         vtts_par_run_simd(lconv_rows, co, (void *)j);
     } else {
         for (int f0 = 0; f0 < j->t_n; f0 += nf) {
@@ -364,6 +380,7 @@ static void lconv_par(const qjob_t *j, int co) {
             k.t_lo = j->t_lo + f0;
             k.t_n = n;
             k.y = s_stage;
+            pass_hook();
             vtts_par_run_simd(lconv_rows, co, &k);
             if (j->out_tm) memcpy(j->y + (size_t)f0 * co, s_stage, sizeof(float) * (size_t)n * co);
             else

@@ -8,13 +8,44 @@ A C99 runtime that turns token ids into 22.05 kHz PCM, plus the device text fron
 |---|---|
 | `include/vtts.h` | Synthesis API: load a model, size the arena, durations, latent, decode, whole-utterance and streaming synthesis |
 | `include/vtts_text.h` | Device text front-end: UTF-8 text → token ids, one callback per sentence chunk |
-| `include/vtts_lex.h`, `include/vtts_zlex.h` | Readers of the English (VLEX) and Mandarin (ZLEX) blobs, read in place |
+| `include/vtts_lex.h`, `include/vtts_zlex.h` | Readers of the English (VLEX) and Mandarin (ZLEX) blobs, read in place; a ZLEX blob may sit at any byte offset (`test/zlex_align_test.c`) |
+| `include/vtts_text_split.h` | Sentence splitter for long text: one bounded chunk at a time for `vtts_text_to_ids_ex` |
 | `include/vtts_port.h` | Port interface: int8 dot-product kernels and the parallel-for used to split work across cores |
 | `src/` | Model loader, synthesis graph, reference C kernels, text front-end and its generated tables |
 | `ports/esp32p4/`, `ports/esp32s3/` | SIMD int8 kernels (ESP32-P4 PIE, ESP32-S3 `ee.*` instructions) |
-| `ports/freertos/` | Two-core scheduler for `vtts_par_run` on FreeRTOS |
+| `esp-idf/vtts/` | ESP-IDF component of the runtime (sources per target, Kconfig, linker fragment) for use in other projects |
+| `ports/freertos/` | Two-core scheduler for `vtts_par_run` on FreeRTOS; `vtts_par_freertos.h` chooses one core (no worker task) or the worker's priority, core and stack placement |
 | `tools/` | `vtts_cli` (host synthesizer) and `gen_text_tables.py` (generates `src/vtts_text_tables.h` from the Python front-end) |
 | `test/`, `bench/` | Golden, streaming and text parity tests; a host benchmark of the reference kernels (RTF, MMAC/s) |
+
+`vtts_set_pass_hook(fn, ctx)` runs `fn(ctx)` on the synthesizing task before every parallel pass (convolution, int8 layer, layer norm, GELU, iSTFT, overlap-add). The PCM callback comes only once per chunk, and not before the first one; the hook lets an application pause synthesis within one pass (for example while a display refresh needs the memory bus), yield to other tasks, or watch a stop flag. It may block, must not call into vtts, and does not change the output.
+
+Long text (a page, a chapter) goes through `vtts_text_split_next` first: it returns one sentence at a time (Latin, Arabic, full-width CJK, Devanagari, Khmer and Burmese terminators, closing quotes and brackets kept, line breaks end a chunk), never longer than the limit the caller gives (cut after a comma or space, else on a UTF-8 boundary). It takes the text mode and keeps a dot inside the sentence wherever `vtts_text_to_ids_ex` does in that mode (ordinals and abbreviations such as `am 3. Mai`, `5. sınıf`, `พ.ศ. 2567`, `т. е.`). Reading chunk by chunk keeps the front-end workspace bounded, lets the first sentence play while the next is synthesized and lets a stop request be seen between chunks:
+
+```c
+const char *p = text;
+size_t len, off;
+while (!stop && (off = vtts_text_split_next(p, sizeof piece - 1, opts.lang, &len), len)) {
+    memcpy(piece, p + off, len);
+    piece[len] = 0;
+    p += off + len;
+    vtts_text_to_ids_ex(piece, ws, &opts, on_ids, user);
+}
+```
+
+### In an ESP-IDF project
+
+`esp-idf/vtts/` is a ready-made component. Add `set(EXTRA_COMPONENT_DIRS "<vtts>/runtime/esp-idf")` before `project()` (with vtts as a git submodule, for example) and `REQUIRES vtts`. It compiles the SIMD kernels of the target (ESP32-S3; ESP32-P4 and ESP32-S31), links with `WHOLE_ARCHIVE` so the strong port symbols always win over the weak reference kernels, and has these options under `menuconfig` › vtts:
+
+| Option | Default | Effect |
+|---|---|---|
+| `CONFIG_VTTS_LANGS` | empty | optional front-end languages besides vi and en: empty, `all`, or codes such as `zh ja` (sets `VTTS_ENABLE_<L>` for the component and its users) |
+| `CONFIG_VTTS_TWO_CORE` | y | compile `ports/freertos` (two-core `vtts_par_run`) |
+| `CONFIG_VTTS_RESAMPLER` | n | compile `vtts_resample.c` |
+| `CONFIG_VTTS_BSS_IN_PSRAM` | n (needs `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`) | the text front-end's `.bss` (`vtts_text*`, `vtts_lex`, `vtts_re`: about 17 KB with vi and en) in PSRAM through a linker fragment; the synthesis tables and the two-core scheduler stay in internal RAM, as in the demo firmware where the RTF figures are measured |
+| `CONFIG_VTTS_FRONTEND_OS` | n | `-Os` for the text front-end only (once per sentence): less flash, same real-time factor |
+
+The component uses the firmware's tuning (`-O2 -fno-math-errno`, `VTTS_BLOCK=64`, `VTTS_HEAD_BLOCK=16`, `VTTS_STREAM_STEP=64`) whatever the project's optimization level. Models and lexicon blobs are not part of it: embed them or read them from flash as the firmware does.
 
 The model file format is described in [docs/model-format.md](../docs/model-format.md).
 
@@ -47,7 +78,7 @@ The Python tests build and run the C tests, so `uv run pytest -q` at the reposit
 
 ## Device text front-end
 
-`vtts_text_to_ids` mirrors the Python front-end (`src/vtts/frontend`) for the subset that devices need: Vietnamese words, letters and acronyms, product codes (ESP32, S3), loanwords, abbreviations, numbers (integers, decimals, thousands separators, negatives), percent, dates (d/m, d/m/yyyy), times (8:30, 8h30, 8h) and punctuation. E-mail addresses, URLs, phone numbers, ISO dates, currency and units are handled only by the Python front-end. The tables in `src/vtts_text_tables.h` are generated from Python, and `test/text_parity.tsv` checks that both produce identical ids.
+`vtts_text_to_ids` mirrors the Python front-end (`src/vtts/frontend`) for the subset that devices need: Vietnamese words, letters and acronyms, product codes (ESP32, S3), loanwords, abbreviations, numbers (integers, decimals, thousands separators, negatives), percent, dates (d/m, d/m/yyyy), times (8:30, 8h30, 8h) and punctuation. E-mail addresses, URLs and domains are read in the bilingual `vi` and `auto` modes as in Python; phone numbers, ISO dates, currency and units are handled only by the Python front-end. The tables in `src/vtts_text_tables.h` are generated from Python, and `test/text_parity.tsv` checks that both produce identical ids.
 
 `vtts_text_to_ids_ex` adds the bilingual modes, each matching `text_to_ids(text, mode)` in Python exactly:
 
@@ -134,4 +165,4 @@ if (vtts_text_lang_for(ts, "auto", &lang) < 0) { /* not a mode of this token set
 
 ## Porting
 
-A new chip needs an implementation of the kernels in `vtts_port.h` (the reference C versions in `src/vtts_kernels_ref.c` are the fallback) and, for multi-core speedups, a `vtts_par_run`. The ESP32-S31 has the ESP32-P4's PIE vector unit and builds `ports/esp32p4/vtts_port_p4.c`, but only its core 1 has the PIE: there the kernels use plain C on core 0, and `ports/freertos/` runs the caller on core 1 and shares each pass with core 0 from both ends (`vtts_par_run_simd` marks the int8 layers); a target without a port runs the reference kernels. The firmware `selftest` command compares SIMD kernels with the reference C results.
+A new chip needs an implementation of the kernels in `vtts_port.h` (the reference C versions in `src/vtts_kernels_ref.c` are the fallback) and, for multi-core speedups, a `vtts_par_run`. The ESP32-S31 has the ESP32-P4's PIE vector unit and builds `ports/esp32p4/vtts_port_p4.c`, but only its core 1 has the PIE: there the kernels use plain C on core 0, and `ports/freertos/` runs the caller on core 1 and shares each pass with core 0 from both ends (`vtts_par_run_simd` marks the int8 layers); a target without a port runs the reference kernels. By default the FreeRTOS scheduler creates its worker on the first `vtts_par_run` (priority `configMAX_PRIORITIES - 2`, or 9 on the ESP32-S31; 4 KB internal stack); an application that wants one core with no worker task, or a worker at a lower priority or with its stack in PSRAM, calls `vtts_par_set_cores` (`ports/freertos/vtts_par_freertos.h`) before its first synthesis. The firmware `selftest` command compares SIMD kernels with the reference C results.

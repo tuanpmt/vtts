@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_hi.h -- Hindi pieces of the device front-end (internal). */
 #ifndef VTTS_TEXT_HI_H
 #define VTTS_TEXT_HI_H

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+menu "vtts"
+
+    config VTTS_LANGS
+        string "Optional front-end languages"
+        default ""
+        help
+            Languages compiled into the text front-end besides Vietnamese and English, which are
+            always built: empty for none, "all", or a list of codes separated by spaces or commas
+            (zh ko ja hi th es id pt fr de it tr ru pl ar fi el ms tl sw nl sv no da lo km my).
+            Pick the languages of the models you ship: each one adds tables to flash.
+
+    config VTTS_TWO_CORE
+        bool "Two-core scheduler (ports/freertos)"
+        default y
+        depends on !FREERTOS_UNICORE
+        help
+            Compile the FreeRTOS scheduler that splits each pass over both cores. Without it every
+            pass runs on the calling task (the weak vtts_par_run of the reference kernels).
+
+    config VTTS_RESAMPLER
+        bool "Streaming resampler (vtts_resample.c)"
+        default n
+        help
+            Compile the streaming sample-rate converter for outputs whose rate is not the model's.
+
+    config VTTS_BSS_IN_PSRAM
+        bool "Text front-end statics in PSRAM"
+        default n
+        depends on SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY
+        help
+            Place the zero-initialized statics of the text front-end (vtts_text*.c, vtts_lex.c,
+            vtts_re.c: normalizer and G2P scratch) in PSRAM instead of internal RAM. The synthesis
+            lookup tables (GELU, Hann) and the state of the two-core scheduler stay in internal
+            RAM, as in the demo firmware where the real-time factors are measured.
+
+    config VTTS_FRONTEND_OS
+        bool "Optimize the text front-end for size (-Os)"
+        default n
+        help
+            Build the text front-end (vtts_text*.c, vtts_lex.c, vtts_re.c) with -Os. It runs once
+            per sentence, so this saves flash without changing the real-time factor; the model,
+            synthesis and kernel sources keep -O2.
+
+endmenu

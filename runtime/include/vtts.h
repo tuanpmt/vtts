@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts.h -- tiny Vietnamese TTS runtime (C99, no malloc).
  *
  * Pipeline: phoneme ids -> durations -> latent [latent, frames] -> PCM (22.05 kHz).
@@ -150,6 +150,16 @@ void vtts_set_fast_scratch(void *p, size_t n);
  * value (vtts_synth.c). While it is set, only these int8 layers use two cores (vtts_par_run); the
  * other parallel passes, which also store to the arena, run on the calling core. NULL stops it. */
 void vtts_set_out_stage(void *p, size_t n);
+
+/* Optional: fn(ctx) runs on the synthesizing task before every parallel pass (each convolution,
+ * int8 layer, layer norm, GELU, iSTFT and overlap-add pass), before vtts_par_run wakes another
+ * core. The PCM callback is the only other point where the caller regains control, and a chunk is
+ * many passes (the first chunk of an utterance has no callback before it), so this is where an
+ * application can pause synthesis promptly (e.g. while a display refresh needs the memory bus),
+ * yield to lower-priority tasks or check a stop flag. It may block; it must not call into vtts.
+ * Results do not depend on it. Set it outside a synthesis call; NULL removes it. */
+typedef void (*vtts_pass_hook)(void *ctx);
+void vtts_set_pass_hook(vtts_pass_hook fn, void *ctx);
 
 /* Prosody models only: scale the predicted pitch movement (1.0 = as trained, >1 livelier). */
 void vtts_set_expressiveness(vtts_model *m, float e);

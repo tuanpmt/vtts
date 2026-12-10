@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_de.h -- German front-end of the device (internal): token set de-en. Mirrors
  * src/vtts/frontend/de/ (normalize_de, split_sentences_de, g2p_de) and latin.py for mode "de".
  * All tables are in the generated vtts_text_de_tables.h; no blob is needed. Compiled only when
@@ -28,5 +28,10 @@ int vtts_de_word_ids(const uint32_t *w, int n, void *scratch, uint8_t *out, int 
  * returns 0 when there is none left. */
 typedef struct { int start, scan, done, init; } vtts_de_split;
 int vtts_de_next_sentence(const uint32_t *t, int z, vtts_de_split *st, int *s, int *e);
+
+/* 1 when split_sentences_de keeps the dot at t[i - 1] inside the sentence (an ordinal or an
+ * abbreviation: am 3. Mai, z. B.); t[i] is the white space after it and t[0..z) the text of the
+ * current sentence so far and what follows. Used by vtts_text_split_next. */
+int vtts_de_keeps_dot(const uint32_t *t, int z, int i);
 
 #endif

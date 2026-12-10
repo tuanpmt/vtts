@@ -164,10 +164,14 @@ def _pack_items(items: list[tuple[str, list[str]]]) -> list[list[tuple[str, list
 def text_to_tokens(text: str, lang: str = "vi") -> list[list[str]]:
     """Tokens per chunk (no BOS/EOS); lang is "vi", "en" or "auto" (set v2), "zh" (zh-en),
     "ko" (ko-en) or "ja" (ja-en)."""
-    from .lang import split_sentences_raw
+    from .lang import sentence_lang, split_sentences_raw
+    from .normalize import read_addresses
 
     chunks: list[list[str]] = []
     for sentence in split_sentences_raw(text, lang):
+        # URLs, e-mails and domains of a Vietnamese sentence become words before tagging
+        if lang == "vi" or (lang == "auto" and sentence_lang(sentence, lang) == "vi"):
+            sentence = read_addresses(sentence)
         for part in _pack_items(_items(sentence, lang)):
             toks = _assemble(part)
             if any(t not in PUNCTUATION for t in toks):

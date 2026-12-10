@@ -1,5 +1,9 @@
 vtts — tiny multilingual text-to-speech for microcontrollers
-Copyright 2026 the vtts authors
+Copyright 2026 Tuan PM (https://github.com/tuanpmt/vtts)
+
+vtts itself is licensed under the PolyForm Noncommercial License 1.0.0 (code, LICENSE) and its
+model files under CC BY-NC 4.0 (LICENSE-MODELS.md) from v0.14.0 on; v0.13.0 and earlier were
+Apache-2.0. The third-party parts below keep their own licenses.
 
 This product includes software developed by third parties:
 
@@ -56,7 +60,7 @@ only). TLTK (Thai Language Toolkit, BSD-3-Clause) was used only to measure agree
 derived from it is included.
 
 German front-end: the stem list, exception tables and word lists in src/vtts/frontend/lexicons/de/
-are hand-written for this project (Apache-2.0); German Wikipedia text (CC BY-SA) was used only to
+are hand-written for this project (licensed with vtts); German Wikipedia text (CC BY-SA) was used only to
 find frequent words to check, no text is included. eSpeak NG (GPL-3.0) was used only to measure
 agreement (scripts/frontend/eval_de_g2p.py); nothing derived from it is included.
 eSpeak NG (https://github.com/espeak-ng/espeak-ng, GPL-3.0) is called as an external program by

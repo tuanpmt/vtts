@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* text_test.c -- device front-end must produce exactly the Python ids.
  * usage: text_test text_parity.tsv                          (text \t ids;ids...; phoneme set v1)
  *        text_test --lex LEX [--zh ZLEX] text_parity_v2.tsv (mode \t text \t ids...; mode vi|en|auto|zh|ko|hi|ja|es|id|pt|th|fr|de|it|tr|ru|pl|ar|fi|el)
@@ -750,9 +750,11 @@ static int fuzz(void) {
         for (int i = 0; i < n; i++) {
             seed = seed * 1103515245u + 12345u;
             unsigned r = seed >> 16;
-            /* mix of ASCII, digits, separators, Vietnamese UTF-8 and random high bytes */
-            static const char *const parts[] = {"a", "7", ".", ",", "/", ":", "-", " ", "\xc3\xa0", "\xe1\xbb\x87", "%", "h"};
-            buf[i] = (r % 5 == 0) ? (char)(r >> 3) : parts[r % 12][0];
+            /* mix of ASCII, digits, separators, Vietnamese UTF-8 and random high bytes; @ w o m ? _ make
+             * addresses (read_addresses, which can grow a sentence up to VTTS_TEXT_MAX_CP) */
+            static const char *const parts[] = {"a", "7", ".", ",", "/", ":", "-", " ", "\xc3\xa0", "\xe1\xbb\x87", "%", "h",
+                                                "@", "w", "o", "m", "?", "_"};
+            buf[i] = (r % 5 == 0) ? (char)(r >> 3) : parts[r % 18][0];
         }
         buf[n] = 0;
         int rc = vtts_text_to_ids(buf, &ws, NULL, NULL);

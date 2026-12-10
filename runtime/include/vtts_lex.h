@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_lex.h -- English lexicon (CMUdict) and letter-to-sound rules from a VLEX blob.
  *
  * The blob is built by scripts/frontend/build_lexicon.py (format: src/vtts/frontend/en/vlex.py,

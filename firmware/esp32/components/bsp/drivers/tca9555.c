@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* tca9555.c -- minimal TCA9555 / PCA9555 I/O expander driver (tca9555.h). Registers: 0/1 input,
  * 2/3 output latch, 4/5 polarity inversion, 6/7 configuration (1 = input), port 0 then port 1. */
 #include "tca9555.h"

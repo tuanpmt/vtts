@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* console.c -- serial console: one command or sentence per line, answered by "DONE".
  *
  * Commands are registered with esp_console (`help` lists them). A line whose first word is not a

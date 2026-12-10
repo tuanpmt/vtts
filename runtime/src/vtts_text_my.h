@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_text_my.h -- Burmese pieces of the device front-end (internal; VTTS_ENABLE_MY). */
 #ifndef VTTS_TEXT_MY_H
 #define VTTS_TEXT_MY_H

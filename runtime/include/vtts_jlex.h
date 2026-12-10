@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_jlex.h -- Japanese reading tables (words, context tables, kanji defaults) and the NFKC data of
  * the Japanese normalizer, from a JLEX blob.
  *

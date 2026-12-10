@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* vtts_resample.h -- streaming int16 sample-rate converter for speaker paths that cannot run at the
  * model rate (e.g. 22050 Hz models on a board whose I2S link is fixed at 16 kHz).
  *
